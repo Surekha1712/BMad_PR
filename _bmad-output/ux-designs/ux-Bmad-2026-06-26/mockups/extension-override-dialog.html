@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Security Companion — Override Dialog</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #141414;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    color: #E4E4E7;
+    padding: 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .surface-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #71717A; margin-bottom: 16px;
+  }
+
+  /* Sidebar shell */
+  .sidebar-shell {
+    background: #1C1C1C;
+    border-radius: 8px;
+    border: 1px solid #2E2E2E;
+    width: 400px;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    background: #252525;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2E2E2E;
+  }
+
+  .sidebar-header-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #E4E4E7;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .shield-icon {
+    width: 14px; height: 14px;
+    background: #3B82F6;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: white;
+  }
+
+  /* Override dialog contents */
+  .override-body { padding: 16px; }
+
+  .dialog-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+
+  .dialog-intro-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .dialog-intro-content {}
+
+  .severity-badge {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; padding: 2px 8px; border-radius: 9999px;
+    display: inline-block; margin-bottom: 6px;
+  }
+  .severity-badge.block {
+    background: rgba(239,68,68,0.15); color: #FECACA;
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+
+  .finding-name {
+    font-size: 13px; font-weight: 600; color: #E4E4E7; margin-bottom: 4px;
+  }
+  .finding-location {
+    font-size: 11.5px; color: #71717A; font-family: 'JetBrains Mono', monospace;
+  }
+
+  .dialog-prompt {
+    font-size: 12.5px;
+    color: #A1A1AA;
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+
+  /* Reason chips */
+  .reason-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.06em; color: #71717A; margin-bottom: 8px;
+  }
+
+  .reason-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .reason-chip {
+    padding: 6px 12px;
+    border: 1px solid #2E2E2E;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #A1A1AA;
+    cursor: pointer;
+    background: #1E1E1E;
+    transition: all 0.1s;
+    user-select: none;
+  }
+
+  .reason-chip:hover { border-color: #3F3F46; color: #E4E4E7; background: #252525; }
+
+  .reason-chip.selected {
+    border-color: #3B82F6;
+    color: #93C5FD;
+    background: rgba(59,130,246,0.1);
+  }
+
+  /* Text area (shown when "Other" is selected) */
+  .other-textarea {
+    width: 100%;
+    background: #1A1A1A;
+    border: 1px solid #3B82F6;
+    border-radius: 4px;
+    color: #E4E4E7;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    resize: none;
+    min-height: 64px;
+    margin-bottom: 4px;
+    outline: none;
+  }
+  .other-textarea::placeholder { color: #52525B; }
+
+  .char-count {
+    font-size: 11px; color: #52525B; text-align: right; margin-bottom: 14px;
+  }
+
+  /* Privacy note */
+  .privacy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px;
+    background: #1E1E1E;
+    border: 1px solid #2E2E2E;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  .privacy-icon { font-size: 12px; color: #71717A; flex-shrink: 0; margin-top: 1px; }
+
+  .privacy-text {
+    font-size: 11.5px;
+    color: #71717A;
+    line-height: 1.5;
+  }
+
+  /* Actions */
+  .dialog-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .btn-primary {
+    background: #3B82F6; color: #fff; border: none;
+    padding: 7px 16px; border-radius: 6px; font-size: 12.5px;
+    font-weight: 500; cursor: pointer;
+  }
+  .btn-primary:hover { background: #2563EB; }
+  .btn-primary:disabled { background: #2E2E2E; color: #52525B; cursor: default; }
+
+  .btn-ghost {
+    background: none; color: #A1A1AA;
+    border: 1px solid #2E2E2E; padding: 7px 14px;
+    border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .btn-ghost:hover { background: #2C2C2C; color: #E4E4E7; }
+
+  /* ── Scene 2: Escalation state ─ */
+  .escalation-result {
+    padding: 16px;
+  }
+
+  .escalation-banner {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(249,115,22,0.08);
+    border: 1px solid rgba(249,115,22,0.25);
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .escalation-banner-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  .escalation-banner-title {
+    font-size: 13px; font-weight: 600; color: #FED7AA; margin-bottom: 4px;
+  }
+
+  .escalation-banner-body {
+    font-size: 12px; color: #A1A1AA; line-height: 1.6;
+  }
+
+  .escalation-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid #2E2E2E;
+    font-size: 12px;
+    color: #71717A;
+  }
+
+  .pending-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #F97316;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ SCENE 1: Override dialog (open, "Other" selected) ════════════════ -->
+<div>
+  <div class="surface-label">VS Code Extension — Override Dialog — developer dismissed a Critical finding</div>
+  <div class="sidebar-shell">
+    <div class="sidebar-header">
+      <div class="sidebar-header-title">
+        <div class="shield-icon">🛡</div>
+        AI Security Companion
+      </div>
+      <span style="color:#71717A; font-size:11px;">Dismiss reason required</span>
+    </div>
+
+    <div class="override-body">
+      <!-- Finding context -->
+      <div class="dialog-intro">
+        <div class="dialog-intro-icon">🔴</div>
+        <div class="dialog-intro-content">
+          <div class="severity-badge block">Critical</div>
+          <div class="finding-name">Hardcoded AWS Credential</div>
+          <div class="finding-location">src/config/secrets.ts · line 4</div>
+        </div>
+      </div>
+
+      <p class="dialog-prompt">
+        This finding is critical. A reason is required before dismissing.
+        Your response helps the security team understand your intent.
+      </p>
+
+      <div class="reason-label">Select a reason</div>
+      <div class="reason-chips">
+        <div class="reason-chip">Test / example code</div>
+        <div class="reason-chip">Not user-controlled input</div>
+        <div class="reason-chip">Risk accepted — mitigated elsewhere</div>
+        <div class="reason-chip selected">Other</div>
+      </div>
+
+      <textarea class="other-textarea" placeholder="Briefly describe why this finding doesn't apply here…">temp for testing</textarea>
+      <div class="char-count">16 / 500</div>
+
+      <!-- Privacy note -->
+      <div class="privacy-note">
+        <div class="privacy-icon">🔒</div>
+        <div class="privacy-text">
+          Your reason is stored locally. It's shared with the security team
+          <strong>only if this case is escalated</strong> — not by default.
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn-ghost">Cancel</button>
+        <button class="btn-primary">Submit Reason</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCENE 2: Post-submit — escalation triggered ══════════════════════ -->
+<div>
+  <div class="surface-label">VS Code Extension — Override Dialog — after submission, reason was insufficient → escalated</div>
+  <div class="sidebar-shell">
+    <div class="sidebar-header">
+      <div class="sidebar-header-title">
+        <div class="shield-icon">🛡</div>
+        AI Security Companion
+      </div>
+      <span style="color:#F97316; font-size:11px;">Escalation pending</span>
+    </div>
+
+    <div class="escalation-result">
+      <div class="escalation-banner">
+        <div class="escalation-banner-icon">⏳</div>
+        <div>
+          <div class="escalation-banner-title">This case has been escalated</div>
+          <div class="escalation-banner-body">
+            The reason provided ("temp for testing") doesn't meet the self-dismissal threshold for a
+            Critical credential finding. Your security team will review and respond.
+            <br><br>
+            You can continue working on other files. This file's pre-commit block is held pending review.
+          </div>
+        </div>
+      </div>
+
+      <div class="escalation-status">
+        <div class="pending-dot"></div>
+        Waiting for security team review · escalated 0 min ago
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCENE 3: Override accepted (valid reason) ════════════════════════ -->
+<div>
+  <div class="surface-label">VS Code Extension — Override Dialog — reason accepted, finding dismissed</div>
+  <div class="sidebar-shell">
+    <div class="sidebar-header">
+      <div class="sidebar-header-title">
+        <div class="shield-icon">🛡</div>
+        AI Security Companion
+      </div>
+      <span style="color:#22C55E; font-size:11px;">Override accepted</span>
+    </div>
+
+    <div style="padding:16px;">
+      <div style="display:flex; gap:10px; padding:12px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); border-radius:6px; margin-bottom:14px;">
+        <div style="font-size:15px;">✓</div>
+        <div>
+          <div style="font-size:13px; font-weight:600; color:#BBF7D0; margin-bottom:4px;">Override accepted</div>
+          <div style="font-size:12px; color:#A1A1AA; line-height:1.6;">
+            Your reason ("Test/example code") was accepted for this Medium finding.
+            The finding has been dismissed and your decision is saved to the audit trail.
+          </div>
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:#52525B; text-align:center;">This dialog will close automatically.</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

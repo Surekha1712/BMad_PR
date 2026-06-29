@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Security Companion — System Architecture Diagram</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #141414;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #E4E4E7;
+    min-height: 100vh;
+    padding: 40px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #2C2C2C;
+  }
+
+  .logo {
+    width: 32px; height: 32px;
+    background: #3B82F6;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 { font-size: 22px; font-weight: 700; color: #E4E4E7; }
+  .header-text p { font-size: 13px; color: #71717A; margin-top: 3px; }
+
+  /* ─── SYSTEM DIAGRAM CANVAS ─── */
+  .diagram-wrapper {
+    background: #1A1A1A;
+    border: 1px solid #2C2C2C;
+    border-radius: 12px;
+    padding: 40px;
+    overflow-x: auto;
+    margin-bottom: 40px;
+  }
+
+  .diagram {
+    min-width: 1100px;
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    grid-template-rows: auto;
+    gap: 0;
+    position: relative;
+  }
+
+  /* ─── ZONES ─── */
+  .zone {
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+  }
+
+  .zone-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .zone-developer {
+    background: rgba(59,130,246,0.04);
+    border: 1px solid rgba(59,130,246,0.15);
+    grid-column: 1;
+    grid-row: 1 / 4;
+    margin-right: 12px;
+  }
+  .zone-developer .zone-label { background: rgba(59,130,246,0.1); color: #93C5FD; border: 1px solid rgba(59,130,246,0.2); }
+
+  .zone-backend {
+    background: rgba(34,197,94,0.03);
+    border: 1px solid rgba(34,197,94,0.12);
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin-bottom: 12px;
+  }
+  .zone-backend .zone-label { background: rgba(34,197,94,0.08); color: #86EFAC; border: 1px solid rgba(34,197,94,0.2); }
+
+  .zone-github {
+    background: rgba(59,130,246,0.04);
+    border: 1px solid rgba(59,130,246,0.15);
+    grid-column: 3;
+    grid-row: 1;
+    margin-left: 12px;
+    margin-bottom: 12px;
+  }
+  .zone-github .zone-label { background: rgba(59,130,246,0.1); color: #93C5FD; border: 1px solid rgba(59,130,246,0.2); }
+
+  .zone-external {
+    background: rgba(239,68,68,0.02);
+    border: 1px solid rgba(239,68,68,0.1);
+    grid-column: 3;
+    grid-row: 2;
+    margin-left: 12px;
+    margin-bottom: 12px;
+  }
+  .zone-external .zone-label { background: rgba(239,68,68,0.07); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.2); }
+
+  .zone-dashboard {
+    background: rgba(168,85,247,0.03);
+    border: 1px solid rgba(168,85,247,0.12);
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .zone-dashboard .zone-label { background: rgba(168,85,247,0.08); color: #D8B4FE; border: 1px solid rgba(168,85,247,0.2); }
+
+  .zone-sentinel {
+    background: rgba(249,115,22,0.03);
+    border: 1px solid rgba(249,115,22,0.12);
+    grid-column: 3;
+    grid-row: 3;
+    margin-left: 12px;
+  }
+  .zone-sentinel .zone-label { background: rgba(249,115,22,0.08); color: #FED7AA; border: 1px solid rgba(249,115,22,0.2); }
+
+  /* ─── BOXES ─── */
+  .box {
+    border-radius: 7px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .box-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .box-sub {
+    font-size: 11px;
+    opacity: 0.7;
+    line-height: 1.4;
+  }
+
+  .box-blue {
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    color: #BFDBFE;
+  }
+  .box-blue .box-title { color: #93C5FD; }
+
+  .box-green {
+    background: rgba(34,197,94,0.07);
+    border: 1px solid rgba(34,197,94,0.2);
+    color: #BBF7D0;
+  }
+  .box-green .box-title { color: #86EFAC; }
+
+  .box-yellow {
+    background: rgba(234,179,8,0.07);
+    border: 1px solid rgba(234,179,8,0.2);
+    color: #FEF08A;
+  }
+  .box-yellow .box-title { color: #FDE047; }
+
+  .box-orange {
+    background: rgba(249,115,22,0.07);
+    border: 1px solid rgba(249,115,22,0.2);
+    color: #FED7AA;
+  }
+  .box-orange .box-title { color: #FB923C; }
+
+  .box-red {
+    background: rgba(239,68,68,0.07);
+    border: 1px solid rgba(239,68,68,0.2);
+    color: #FECACA;
+  }
+  .box-red .box-title { color: #FCA5A5; }
+
+  .box-purple {
+    background: rgba(168,85,247,0.07);
+    border: 1px solid rgba(168,85,247,0.2);
+    color: #E9D5FF;
+  }
+  .box-purple .box-title { color: #D8B4FE; }
+
+  .box-gray {
+    background: rgba(82,82,91,0.15);
+    border: 1px solid #2C2C2C;
+    color: #A1A1AA;
+  }
+  .box-gray .box-title { color: #D4D4D8; }
+
+  /* ─── LAMBDA GRID ─── */
+  .lambda-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .lambda-chip {
+    background: rgba(34,197,94,0.06);
+    border: 1px solid rgba(34,197,94,0.15);
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: #86EFAC;
+    line-height: 1.4;
+  }
+  .lambda-chip strong { display: block; font-size: 11px; color: #A7F3D0; margin-bottom: 2px; }
+
+  /* ─── DATA STORES ROW ─── */
+  .data-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* ─── FLOW TABLE ─── */
+  .flow-section {
+    margin-top: 40px;
+  }
+
+  .flow-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #E4E4E7;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .flow-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #2C2C2C;
+  }
+
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .flow-card {
+    background: #1E1E1E;
+    border: 1px solid #2C2C2C;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .flow-card-header {
+    background: #242424;
+    padding: 10px 16px;
+    border-bottom: 1px solid #2C2C2C;
+    font-size: 12px;
+    font-weight: 600;
+    color: #E4E4E7;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .flow-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  .flow-card-body {
+    padding: 16px;
+  }
+
+  .flow-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+
+  .flow-step:last-child { margin-bottom: 0; }
+
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-num-blue { background: rgba(59,130,246,0.15); color: #93C5FD; border: 1px solid rgba(59,130,246,0.3); }
+  .step-num-green { background: rgba(34,197,94,0.12); color: #86EFAC; border: 1px solid rgba(34,197,94,0.3); }
+  .step-num-orange { background: rgba(249,115,22,0.12); color: #FB923C; border: 1px solid rgba(249,115,22,0.3); }
+  .step-num-red { background: rgba(239,68,68,0.12); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3); }
+
+  .step-content {
+    flex: 1;
+  }
+
+  .step-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #E4E4E7;
+    margin-bottom: 2px;
+  }
+
+  .step-desc {
+    font-size: 11.5px;
+    color: #71717A;
+    line-height: 1.5;
+  }
+
+  code {
+    font-family: 'Consolas', 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    background: rgba(255,255,255,0.05);
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #A5B4FC;
+  }
+
+  /* ─── ARROW LEGEND ─── */
+  .arrow-legend {
+    margin-top: 32px;
+    padding: 16px 20px;
+    background: #1E1E1E;
+    border: 1px solid #2C2C2C;
+    border-radius: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .arrow-legend-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #52525B;
+    width: 100%;
+  }
+
+  .arrow-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #71717A;
+  }
+
+  .arrow-line {
+    width: 28px;
+    height: 2px;
+    border-radius: 1px;
+  }
+
+  /* ─── SVG FLOW DIAGRAM ─── */
+  .svg-flow {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .main-flow {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    margin-bottom: 32px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 130px;
+    position: relative;
+  }
+
+  .flow-node-box {
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    width: 120px;
+    border: 1px solid;
+    position: relative;
+    z-index: 1;
+  }
+
+  .flow-node-label {
+    font-size: 10px;
+    color: #52525B;
+    margin-top: 6px;
+    text-align: center;
+    max-width: 120px;
+  }
+
+  .flow-arrow {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -30px;
+    padding: 0 4px;
+  }
+
+  .arrow-line-h {
+    height: 2px;
+    width: 32px;
+    background: linear-gradient(to right, #3B82F6, #22C55E);
+    position: relative;
+  }
+
+  .arrow-line-h::after {
+    content: '▶';
+    position: absolute;
+    right: -6px;
+    top: -7px;
+    font-size: 10px;
+    color: #22C55E;
+  }
+
+  .arrow-label-h {
+    font-size: 9px;
+    color: #52525B;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+
+  .fn-blue { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); color: #93C5FD; }
+  .fn-green { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); color: #86EFAC; }
+  .fn-yellow { background: rgba(234,179,8,0.08); border-color: rgba(234,179,8,0.25); color: #FDE047; }
+  .fn-orange { background: rgba(249,115,22,0.08); border-color: rgba(249,115,22,0.25); color: #FB923C; }
+  .fn-red { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); color: #FCA5A5; }
+  .fn-purple { background: rgba(168,85,247,0.08); border-color: rgba(168,85,247,0.25); color: #D8B4FE; }
+  .fn-gray { background: rgba(82,82,91,0.12); border-color: #2C2C2C; color: #A1A1AA; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SC</div>
+  <div class="header-text">
+    <h1>System Architecture Diagram</h1>
+    <p>AI Security Companion · End-to-End Flow · Implementation Blueprint</p>
+  </div>
+</header>
+
+<!-- ─── SYSTEM MAP ─── -->
+<div class="diagram-wrapper">
+  <div class="diagram">
+
+    <!-- ZONE: Developer / VS Code -->
+    <div class="zone zone-developer">
+      <div class="zone-label">Developer Machine · VS Code Extension</div>
+
+      <div class="box box-blue">
+        <div class="box-title">👩‍💻 Developer</div>
+        <div class="box-sub">Writes code, reviews findings,<br>accepts fixes, dismisses with reason</div>
+      </div>
+
+      <div class="box box-blue">
+        <div class="box-title">Extension Host</div>
+        <div class="box-sub">Diagnostics · Code Actions<br>Webview Panels · Pre-commit hook<br><em>Zero analysis logic</em></div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: center; padding: 4px 0; color: #52525B; font-size: 11px; gap: 6px;">
+        <span style="flex:1;height:1px;background:#2C2C2C"></span>
+        <span>LSP JSON-RPC (local pipe)</span>
+        <span style="flex:1;height:1px;background:#2C2C2C"></span>
+      </div>
+
+      <div class="box box-blue">
+        <div class="box-title">Language Server</div>
+        <div class="box-sub">Tree-sitter AST parsing<br>Semgrep subprocess (SAST)<br>Gitleaks subprocess (secrets)<br>OSV Scanner (SCA)<br>Debounce scheduler<br>In-process LRU cache (500 entries)<br>LLM API caller via Backend</div>
+      </div>
+
+      <div style="margin-top: 10px; padding: 10px; background: rgba(59,130,246,0.05); border: 1px solid rgba(59,130,246,0.1); border-radius: 6px;">
+        <div style="font-size: 10px; font-weight: 600; color: #52525B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">CLI binaries (bundled in VSIX)</div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div style="font-size: 11px; color: #71717A;"><span style="color: #FDE047;">■</span> semgrep (LGPL-2.1, subprocess)</div>
+          <div style="font-size: 11px; color: #71717A;"><span style="color: #86EFAC;">■</span> gitleaks (MIT, subprocess)</div>
+          <div style="font-size: 11px; color: #71717A;"><span style="color: #D8B4FE;">■</span> osv-scanner (Apache 2.0, subprocess)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZONE: Backend -->
+    <div class="zone zone-backend">
+      <div class="zone-label">AWS Backend · Lambda + API Gateway · us-east-1</div>
+
+      <div class="lambda-grid">
+        <div class="lambda-chip">
+          <strong>analysis-proxy</strong>
+          Snippet ≤200 LOC validate<br>
+          Redis cache check/write<br>
+          LLM API call (Haiku/GPT-4o-mini)
+        </div>
+        <div class="lambda-chip">
+          <strong>audit-service</strong>
+          Append-only DynamoDB PUT<br>
+          Hash-chain (SHA-256)<br>
+          Async → Sentinel stream
+        </div>
+        <div class="lambda-chip">
+          <strong>escalation-service</strong>
+          SQS consumer<br>
+          Escalation record write<br>
+          Dashboard alert trigger
+        </div>
+        <div class="lambda-chip">
+          <strong>policy-service</strong>
+          Team policy CRUD<br>
+          Version management<br>
+          Sync endpoint
+        </div>
+        <div class="lambda-chip">
+          <strong>cve-service</strong>
+          OSV API proxy<br>
+          CVSS enrichment<br>
+          DynamoDB cache (1h TTL)
+        </div>
+        <div class="lambda-chip">
+          <strong>github-webhook</strong>
+          HMAC-SHA256 verify<br>
+          PR diff analysis<br>
+          Octokit PR comments + Check Runs
+        </div>
+        <div class="lambda-chip">
+          <strong>dashboard-api</strong>
+          Aggregation queries<br>
+          Escalation management<br>
+          MTTR / fix rate metrics
+        </div>
+        <div class="lambda-chip">
+          <strong>cognito-authorizer</strong>
+          JWT RS256 verify<br>
+          tenantId extraction<br>
+          API Gateway Lambda auth
+        </div>
+      </div>
+
+      <div style="font-size: 10px; font-weight: 600; color: #52525B; text-transform: uppercase; letter-spacing: 0.07em; margin: 14px 0 8px;">Data Layer</div>
+      <div class="data-row">
+        <div class="box box-yellow" style="margin: 0;">
+          <div class="box-title">DynamoDB</div>
+          <div class="box-sub">AuditLog · Policy<br>EscalationQueue<br>CVECache (TTL)<br>KMS-encrypted<br>On-demand billing</div>
+        </div>
+        <div class="box box-yellow" style="margin: 0;">
+          <div class="box-title">ElastiCache Redis</div>
+          <div class="box-sub">Serverless tier<br>LLM response cache<br>Key: SHA-256(snippet)<br>TTL: 1 hour<br>~60% estimated hit rate</div>
+        </div>
+        <div class="box box-yellow" style="margin: 0;">
+          <div class="box-title">SQS Queue</div>
+          <div class="box-sub">escalation-queue<br>Dead-letter queue<br>3 retries<br>At-least-once delivery</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 8px;" class="box box-gray">
+        <div class="box-title">Cognito User Pool</div>
+        <div class="box-sub">SAML/OIDC federation (enterprise SSO) · JWT RS256 issuer · API Gateway Lambda authorizer</div>
+      </div>
+    </div>
+
+    <!-- ZONE: GitHub -->
+    <div class="zone zone-github">
+      <div class="zone-label">GitHub · External</div>
+      <div class="box box-blue" style="margin-bottom:8px;">
+        <div class="box-title">GitHub App</div>
+        <div class="box-sub">Org-level installation<br>PR webhooks → our backend<br>Check Runs API<br>PR review comments API</div>
+      </div>
+      <div class="box box-gray">
+        <div class="box-title">GitHub Actions (fallback)</div>
+        <div class="box-sub">No admin install required<br>GITHUB_TOKEN auth<br>Calls backend analysis API</div>
+      </div>
+    </div>
+
+    <!-- ZONE: External AI -->
+    <div class="zone zone-external">
+      <div class="zone-label">AI / CVE APIs · External</div>
+      <div class="box box-purple" style="margin-bottom:8px;">
+        <div class="box-title">🤖 Anthropic Claude Haiku</div>
+        <div class="box-sub">Primary LLM · Real-time<br>Tool/function calling output<br>P95 ≤ 200ms</div>
+      </div>
+      <div class="box box-purple" style="margin-bottom:8px;">
+        <div class="box-title">🤖 Anthropic Claude Sonnet</div>
+        <div class="box-sub">On-demand · "Explain this"<br>Not in hot path</div>
+      </div>
+      <div class="box box-gray" style="margin-bottom:8px;">
+        <div class="box-title">OpenAI GPT-4o-mini</div>
+        <div class="box-sub">LLM failover only<br>Auto-activates &lt;5s timeout</div>
+      </div>
+      <div class="box box-gray">
+        <div class="box-title">OSV / NVD API</div>
+        <div class="box-sub">CVE data for SCA<br>Refreshed hourly via EventBridge</div>
+      </div>
+    </div>
+
+    <!-- ZONE: Dashboard -->
+    <div class="zone zone-dashboard">
+      <div class="zone-label">Security Team Dashboard · Next.js 15 + shadcn/ui</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div class="box box-purple" style="margin: 0;">
+          <div class="box-title">🔐 Security Engineer</div>
+          <div class="box-sub">Reviews escalations<br>Sets team policy<br>Monitors posture</div>
+        </div>
+        <div class="box box-purple" style="margin: 0;">
+          <div class="box-title">Dashboard Panels</div>
+          <div class="box-sub">Open Critical · Escalations<br>Fix Acceptance Rate<br>MTTR Critical · CVE Alerts<br>Activity Feed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZONE: Sentinel -->
+    <div class="zone zone-sentinel">
+      <div class="zone-label">Microsoft Sentinel · Customer SIEM</div>
+      <div class="box box-orange">
+        <div class="box-title">Azure Monitor HTTP API</div>
+        <div class="box-sub">Log-Type: CompanionSecurityEvent<br>One-way write stream only<br>Sentinel cannot modify audit data</div>
+      </div>
+      <div class="box box-orange">
+        <div class="box-title">KQL Workbooks</div>
+        <div class="box-sub">Critical by repo<br>Override acceptance rate<br>Open escalations<br>MTTR Critical</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── KEY FLOWS ─── -->
+<div class="flow-section">
+  <div class="flow-title">End-to-End Flows</div>
+
+  <div class="flow-grid">
+
+    <!-- FLOW 1: Real-time analysis -->
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <span class="flow-badge" style="background:rgba(59,130,246,0.15);color:#93C5FD;border:1px solid rgba(59,130,246,0.25);">Flow 1</span>
+        Real-Time IDE Analysis (happy path)
+      </div>
+      <div class="flow-card-body">
+        <div class="flow-step">
+          <div class="step-num step-num-blue">1</div>
+          <div class="step-content">
+            <div class="step-title">Developer types → debounce</div>
+            <div class="step-desc">Language Server receives <code>textDocument/didChange</code>. Debounce: 800ms keystroke / 300ms paste.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-blue">2</div>
+          <div class="step-content">
+            <div class="step-title">Tree-sitter parse + cache check</div>
+            <div class="step-desc">Identify changed functions. Check in-process LRU cache: <code>SHA-256(fileUri+funcBody)</code>. Cache hit → serve. Miss → continue.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-blue">3</div>
+          <div class="step-content">
+            <div class="step-title">Semgrep subprocess scan</div>
+            <div class="step-desc"><code>execFile('semgrep', ['--json', '--lang', lang])</code> → structured candidates. Zero candidates → stop (no LLM call).</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-blue">4</div>
+          <div class="step-content">
+            <div class="step-title">ContextExtractor + Backend API</div>
+            <div class="step-desc">Strip comments/paths, validate ≤200 LOC. <code>POST /v1/analysis/verify</code> → analysis-proxy Lambda.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-blue">5</div>
+          <div class="step-content">
+            <div class="step-title">Redis cache → Claude Haiku</div>
+            <div class="step-desc">analysis-proxy checks Redis. Miss → call Anthropic tool-calling API → cache SET 1h → return.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-blue">6</div>
+          <div class="step-content">
+            <div class="step-title">Confidence gate → diagnostic</div>
+            <div class="step-desc">confidence ≥ 0.80 → <code>companion/finding/detected</code> LSP notification → VS Code diagnostic → UX tier applied.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOW 2: Fix application -->
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <span class="flow-badge" style="background:rgba(34,197,94,0.12);color:#86EFAC;border:1px solid rgba(34,197,94,0.25);">Flow 2</span>
+        Fix Application + Audit
+      </div>
+      <div class="flow-card-body">
+        <div class="flow-step">
+          <div class="step-num step-num-green">1</div>
+          <div class="step-content">
+            <div class="step-title">Developer clicks "Accept Secure Fix"</div>
+            <div class="step-desc">Extension Host applies <code>WorkspaceEdit</code> — replaces flagged code range with LLM-suggested fix.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-green">2</div>
+          <div class="step-content">
+            <div class="step-title">LSP notification to Language Server</div>
+            <div class="step-desc"><code>companion/fix/applied</code> notification with <code>{findingId, ruleId, severity}</code>.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-green">3</div>
+          <div class="step-content">
+            <div class="step-title">Audit entry written</div>
+            <div class="step-desc"><code>POST /v1/audit/events</code> → audit-service Lambda → DynamoDB conditional PUT <code>attribute_not_exists(sk)</code> + SHA-256 hash chain.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-green">4</div>
+          <div class="step-content">
+            <div class="step-title">Sentinel stream (async)</div>
+            <div class="step-desc">audit-service asynchronously forwards <code>FIX_APPLIED</code> event to Azure Monitor HTTP API.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-green">5</div>
+          <div class="step-content">
+            <div class="step-title">Cache invalidated + toast shown</div>
+            <div class="step-desc">Language Server evicts the function's cache entry (forces re-scan). Extension Host shows success toast (green, auto-dismiss 3s).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOW 3: Escalation -->
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <span class="flow-badge" style="background:rgba(249,115,22,0.12);color:#FB923C;border:1px solid rgba(249,115,22,0.25);">Flow 3</span>
+        Override Attempt → Escalation
+      </div>
+      <div class="flow-card-body">
+        <div class="flow-step">
+          <div class="step-num step-num-orange">1</div>
+          <div class="step-content">
+            <div class="step-title">Developer dismisses Critical finding</div>
+            <div class="step-desc">Override dialog opens. Developer selects reason chip or enters custom text.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-orange">2</div>
+          <div class="step-content">
+            <div class="step-title">Override evaluation</div>
+            <div class="step-desc"><code>POST /v1/override/evaluate</code> → OverrideEvaluator domain service. Checks reason against team policy threshold.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-orange">3</div>
+          <div class="step-content">
+            <div class="step-title">Insufficient → escalate</div>
+            <div class="step-desc">escalation-service puts <code>EscalationEvent</code> on SQS. DynamoDB escalation record created with <code>status: "pending"</code>.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-orange">4</div>
+          <div class="step-content">
+            <div class="step-title">Sentinel alert + Dashboard alert</div>
+            <div class="step-desc"><code>ESCALATION_TRIGGERED</code> streamed to Sentinel. Dashboard API creates alert for security team review queue.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-orange">5</div>
+          <div class="step-content">
+            <div class="step-title">Pre-commit block held</div>
+            <div class="step-desc">Extension shows "escalation pending" state. Pre-commit hook blocks git commit until security team resolves via dashboard.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOW 4: GitHub PR -->
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <span class="flow-badge" style="background:rgba(239,68,68,0.12);color:#FCA5A5;border:1px solid rgba(239,68,68,0.25);">Flow 4</span>
+        GitHub PR Analysis
+      </div>
+      <div class="flow-card-body">
+        <div class="flow-step">
+          <div class="step-num step-num-red">1</div>
+          <div class="step-content">
+            <div class="step-title">PR opened / push to PR branch</div>
+            <div class="step-desc">GitHub sends <code>pull_request</code> webhook to API Gateway. <code>X-Hub-Signature-256</code> header included.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-red">2</div>
+          <div class="step-content">
+            <div class="step-title">HMAC-SHA256 verification</div>
+            <div class="step-desc">github-webhook Lambda validates signature against raw body + webhook secret. Fails → 401, no processing. Passes → continue.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-red">3</div>
+          <div class="step-content">
+            <div class="step-title">PR diff extraction + analysis</div>
+            <div class="step-desc">Octokit fetches PR diff. For each changed function in the diff: full Semgrep + LLM pipeline run. Findings filtered to changed lines only.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-red">4</div>
+          <div class="step-content">
+            <div class="step-title">Inline PR comments</div>
+            <div class="step-desc">Octokit <code>POST /pulls/{id}/comments</code> — one per finding at exact diff line. Format: <code>[Critical] SQL Injection. CWE-89.</code></div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num step-num-red">5</div>
+          <div class="step-content">
+            <div class="step-title">Check Run + audit</div>
+            <div class="step-desc">Octokit creates Check Run: <code>conclusion: "success"</code> (0 Critical/High) or <code>"failure"</code>. audit-service logs <code>PR_ANALYSIS_COMPLETED</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── DEPENDENCY DIRECTION ─── -->
+<div class="arrow-legend">
+  <div class="arrow-legend-title">Dependency Direction Rules (AD-10) — no arrows may be reversed</div>
+  <div class="arrow-item">
+    <div class="arrow-line" style="background:#3B82F6"></div>
+    Extension Host → Language Server (LSP JSON-RPC, local pipe only)
+  </div>
+  <div class="arrow-item">
+    <div class="arrow-line" style="background:#22C55E"></div>
+    Language Server → Backend API (HTTPS, JWT auth, never reverse)
+  </div>
+  <div class="arrow-item">
+    <div class="arrow-line" style="background:#EAB308"></div>
+    Backend API → DynamoDB / Redis / SQS (data layer, VPC endpoints)
+  </div>
+  <div class="arrow-item">
+    <div class="arrow-line" style="background:#A855F7"></div>
+    Backend API → Anthropic / OpenAI (LLM, structured output only)
+  </div>
+  <div class="arrow-item">
+    <div class="arrow-line" style="background:#F97316"></div>
+    Backend API → Sentinel (Azure Monitor, write-only, no reads)
+  </div>
+  <div class="arrow-item">
+    <div class="arrow-line" style="background:#EF4444; height: 2px; border-top: 2px dashed #EF4444; background: none;"></div>
+    GitHub → Backend API (inbound webhook only — the one external → internal flow; HMAC-verified)
+  </div>
+</div>
+
+</body>
+</html>

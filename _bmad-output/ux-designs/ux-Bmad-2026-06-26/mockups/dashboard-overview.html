@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Security Companion — Dashboard Overview</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #141414;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    color: #E4E4E7;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar nav ─────────────────────────────────────── */
+  .sidebar {
+    width: 220px;
+    background: #1A1A1A;
+    border-right: 1px solid #2E2E2E;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid #2E2E2E;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 26px; height: 26px;
+    background: #3B82F6;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 13px; font-weight: 600; color: #E4E4E7; line-height: 1.2;
+  }
+  .brand-sub { font-size: 10px; color: #71717A; }
+
+  .nav-section-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #52525B;
+    padding: 14px 16px 6px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 14px; margin: 1px 6px;
+    border-radius: 5px; cursor: pointer;
+    color: #A1A1AA; font-size: 13px;
+    transition: all 0.1s;
+  }
+  .nav-item:hover { background: #242424; color: #E4E4E7; }
+  .nav-item.active { background: #1E3A5F; color: #93C5FD; }
+  .nav-item .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; font-weight: 600;
+    background: rgba(239,68,68,0.2); color: #FECACA;
+    padding: 1px 6px; border-radius: 9999px;
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+  .nav-badge.orange {
+    background: rgba(249,115,22,0.15); color: #FED7AA;
+    border-color: rgba(249,115,22,0.3);
+  }
+
+  .sidebar-spacer { flex: 1; }
+
+  .sidebar-user {
+    padding: 12px 14px;
+    border-top: 1px solid #2E2E2E;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .user-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: white; flex-shrink: 0;
+  }
+
+  .user-name { font-size: 12px; font-weight: 500; color: #E4E4E7; }
+  .user-role { font-size: 11px; color: #71717A; }
+
+  /* ── Main content ────────────────────────────────────── */
+  .main {
+    flex: 1; overflow-y: auto;
+    background: #141414;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: #1A1A1A;
+    border-bottom: 1px solid #2E2E2E;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+
+  .topbar-title { font-size: 15px; font-weight: 600; color: #E4E4E7; }
+  .topbar-sub { font-size: 12px; color: #71717A; margin-top: 1px; }
+
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .org-pill {
+    padding: 4px 10px;
+    background: #242424;
+    border: 1px solid #2E2E2E;
+    border-radius: 4px;
+    font-size: 12px; color: #A1A1AA;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .cmd-k {
+    padding: 4px 10px;
+    background: #1E1E1E; border: 1px solid #2E2E2E;
+    border-radius: 4px; font-size: 11.5px; color: #71717A;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .cmd-k kbd {
+    background: #2C2C2C; border-radius: 3px;
+    padding: 1px 5px; font-size: 10px; font-family: monospace;
+    color: #A1A1AA;
+  }
+
+  /* Content area */
+  .content { padding: 24px; }
+
+  .section-heading {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.07em; color: #71717A; margin-bottom: 12px;
+  }
+
+  /* ── Metric cards ────────────────────────────────────── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .metric-card {
+    background: #1E1E1E;
+    border: 1px solid #2E2E2E;
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.1s;
+  }
+  .metric-card:hover { border-color: #3F3F46; }
+
+  .metric-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.06em; color: #71717A; margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-size: 28px; font-weight: 600; color: #E4E4E7;
+    line-height: 1.1; margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .metric-trend {
+    font-size: 12px; display: flex; align-items: center; gap: 4px;
+  }
+
+  .trend-down { color: #22C55E; }
+  .trend-up { color: #EF4444; }
+  .trend-neutral { color: #71717A; }
+  .trend-up-good { color: #22C55E; }
+  .trend-label { color: #52525B; }
+
+  .metric-card-critical { border-left: 3px solid #EF4444; }
+  .metric-card-escalation { border-left: 3px solid #F97316; }
+  .metric-card-acceptance { border-left: 3px solid #3B82F6; }
+  .metric-card-mttr { border-left: 3px solid #22C55E; }
+
+  /* ── Two-column lower section ────────────────────────── */
+  .lower-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+  }
+
+  .panel {
+    background: #1E1E1E;
+    border: 1px solid #2E2E2E;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #2E2E2E;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .panel-title { font-size: 13px; font-weight: 600; color: #E4E4E7; }
+  .panel-link { font-size: 12px; color: #3B82F6; text-decoration: none; }
+  .panel-link:hover { text-decoration: underline; }
+
+  /* Escalation table */
+  .esc-table { width: 100%; }
+
+  .esc-row {
+    display: flex; align-items: center;
+    padding: 10px 16px; gap: 12px;
+    border-bottom: 1px solid #232323;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .esc-row:hover { background: #242424; }
+  .esc-row:last-child { border-bottom: none; }
+
+  .esc-bar {
+    width: 3px; height: 36px; border-radius: 2px; flex-shrink: 0;
+  }
+  .esc-bar.critical { background: #EF4444; }
+  .esc-bar.high { background: #F97316; }
+
+  .esc-body { flex: 1; min-width: 0; }
+
+  .esc-finding {
+    font-size: 12.5px; font-weight: 500; color: #E4E4E7;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+
+  .esc-meta {
+    font-size: 11.5px; color: #71717A;
+    display: flex; gap: 8px; align-items: center;
+  }
+
+  .esc-dev {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  }
+
+  .severity-pill {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 2px 7px; border-radius: 9999px;
+    flex-shrink: 0;
+  }
+  .severity-pill.critical {
+    background: rgba(239,68,68,0.15); color: #FECACA;
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+  .severity-pill.high {
+    background: rgba(249,115,22,0.12); color: #FED7AA;
+    border: 1px solid rgba(249,115,22,0.25);
+  }
+
+  .esc-time {
+    font-size: 11px; color: #52525B; flex-shrink: 0;
+  }
+
+  /* CVE alerts panel */
+  .cve-row {
+    padding: 10px 16px;
+    border-bottom: 1px solid #232323;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .cve-row:hover { background: #242424; }
+  .cve-row:last-child { border-bottom: none; }
+
+  .cve-package {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .pkg-name {
+    font-size: 12.5px; font-weight: 500;
+    color: #E4E4E7; font-family: 'JetBrains Mono', monospace;
+  }
+
+  .pkg-version {
+    font-size: 11px; color: #71717A;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .cve-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: #71717A;
+  }
+
+  .cvss-score {
+    font-size: 11px; font-weight: 600;
+    padding: 1px 6px; border-radius: 3px;
+  }
+  .cvss-critical { background: rgba(239,68,68,0.15); color: #FECACA; }
+  .cvss-high { background: rgba(249,115,22,0.12); color: #FED7AA; }
+
+  .cve-id { color: #71717A; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+  .cve-unack { color: #52525B; font-size: 11px; }
+  .cve-acked { color: #22C55E; font-size: 11px; }
+
+  /* ── Activity feed ────────────────────────────────────── */
+  .activity-feed { padding: 4px 0; }
+
+  .activity-item {
+    display: flex; gap: 10px;
+    padding: 8px 16px;
+  }
+
+  .activity-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 4px;
+  }
+  .activity-dot.fix { background: #22C55E; }
+  .activity-dot.escalation { background: #EF4444; }
+  .activity-dot.dismiss { background: #71717A; }
+  .activity-dot.resolved { background: #3B82F6; }
+
+  .activity-text {
+    font-size: 12px; color: #A1A1AA; line-height: 1.5; flex: 1;
+  }
+  .activity-text strong { color: #E4E4E7; }
+  .activity-time { font-size: 11px; color: #52525B; flex-shrink: 0; margin-top: 1px; }
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ────────────────────────────────────────── -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡</div>
+    <div>
+      <div class="brand-name">Security Companion</div>
+      <div class="brand-sub">Acme Corp · Security Team</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">Overview</div>
+  <div class="nav-item active">
+    <span class="nav-icon">⬜</span> Dashboard
+  </div>
+
+  <div class="nav-section-label">Security</div>
+  <div class="nav-item">
+    <span class="nav-icon">🔔</span> Escalation Queue
+    <span class="nav-badge">3</span>
+  </div>
+  <div class="nav-item">
+    <span class="nav-icon">📈</span> Vulnerability Trends
+  </div>
+  <div class="nav-item">
+    <span class="nav-icon">🛡</span> CVE Alerts
+    <span class="nav-badge orange">5</span>
+  </div>
+
+  <div class="nav-section-label">Team</div>
+  <div class="nav-item">
+    <span class="nav-icon">👥</span> Developer Insights
+  </div>
+  <div class="nav-item">
+    <span class="nav-icon">📋</span> Audit Trail
+  </div>
+
+  <div class="nav-section-label">Config</div>
+  <div class="nav-item">
+    <span class="nav-icon">⚙</span> Policy
+  </div>
+  <div class="nav-item">
+    <span class="nav-icon">⚡</span> Settings
+  </div>
+
+  <div class="sidebar-spacer"></div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">D</div>
+    <div>
+      <div class="user-name">David K.</div>
+      <div class="user-role">Security Lead</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ──────────────────────────────────────────── -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Security Posture Overview</div>
+      <div class="topbar-sub">Last 30 days · Updated 2 min ago</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="org-pill">🏢 Acme Corp</div>
+      <div class="cmd-k"><kbd>⌘K</kbd> Search</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Metric cards -->
+    <div class="section-heading">Key Metrics</div>
+    <div class="metric-grid">
+      <div class="metric-card metric-card-critical" onclick="">
+        <div class="metric-label">Open Critical</div>
+        <div class="metric-value">4</div>
+        <div class="metric-trend">
+          <span class="trend-down">↓ 8</span>
+          <span class="trend-label">from last month</span>
+        </div>
+      </div>
+
+      <div class="metric-card metric-card-escalation" onclick="">
+        <div class="metric-label">Open Escalations</div>
+        <div class="metric-value">3</div>
+        <div class="metric-trend">
+          <span class="trend-up">↑ 2</span>
+          <span class="trend-label">from yesterday</span>
+        </div>
+      </div>
+
+      <div class="metric-card metric-card-acceptance" onclick="">
+        <div class="metric-label">Fix Acceptance Rate</div>
+        <div class="metric-value">71%</div>
+        <div class="metric-trend">
+          <span class="trend-up-good">↑ 6%</span>
+          <span class="trend-label">vs last month</span>
+        </div>
+      </div>
+
+      <div class="metric-card metric-card-mttr" onclick="">
+        <div class="metric-label">MTTR · Critical</div>
+        <div class="metric-value">2.3h</div>
+        <div class="metric-trend">
+          <span class="trend-down">↓ 1.1h</span>
+          <span class="trend-label">improvement</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lower two-column -->
+    <div class="lower-grid">
+
+      <!-- Escalation queue preview -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Recent Escalations</div>
+          <a href="#" class="panel-link">View all →</a>
+        </div>
+        <div class="esc-table">
+
+          <div class="esc-row">
+            <div class="esc-bar critical"></div>
+            <div class="esc-body">
+              <div class="esc-finding">Hardcoded AWS Credential</div>
+              <div class="esc-meta">
+                <span class="esc-dev">dev-a3f1</span>
+                <span>·</span>
+                <span>src/config/secrets.ts</span>
+                <span>·</span>
+                <span>"temp for testing"</span>
+              </div>
+            </div>
+            <div class="severity-pill critical">Critical</div>
+            <div class="esc-time">47m ago</div>
+          </div>
+
+          <div class="esc-row">
+            <div class="esc-bar critical"></div>
+            <div class="esc-body">
+              <div class="esc-finding">SQL Injection — Raw Query</div>
+              <div class="esc-meta">
+                <span class="esc-dev">dev-7c2e</span>
+                <span>·</span>
+                <span>api/reports.py</span>
+                <span>·</span>
+                <span>"legacy endpoint"</span>
+              </div>
+            </div>
+            <div class="severity-pill critical">Critical</div>
+            <div class="esc-time">3h ago</div>
+          </div>
+
+          <div class="esc-row">
+            <div class="esc-bar high"></div>
+            <div class="esc-body">
+              <div class="esc-finding">Command Injection — exec()</div>
+              <div class="esc-meta">
+                <span class="esc-dev">dev-9f44</span>
+                <span>·</span>
+                <span>scripts/deploy.js</span>
+                <span>·</span>
+                <span>"Needs review, dev offline"</span>
+              </div>
+            </div>
+            <div class="severity-pill high">High</div>
+            <div class="esc-time">1d ago</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right column: CVE alerts + activity -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">CVE Alerts</div>
+            <a href="#" class="panel-link">All 5 →</a>
+          </div>
+
+          <div class="cve-row">
+            <div class="cve-package">
+              <span class="pkg-name">lodash</span>
+              <span class="pkg-version">4.17.20</span>
+            </div>
+            <div class="cve-meta">
+              <span class="cvss-score cvss-critical">9.8</span>
+              <span class="cve-id">CVE-2021-23337</span>
+              <span class="cve-unack">● Unacknowledged</span>
+            </div>
+          </div>
+
+          <div class="cve-row">
+            <div class="cve-package">
+              <span class="pkg-name">express</span>
+              <span class="pkg-version">4.18.1</span>
+            </div>
+            <div class="cve-meta">
+              <span class="cvss-score cvss-high">7.5</span>
+              <span class="cve-id">CVE-2024-29041</span>
+              <span class="cve-acked">✓ Acked</span>
+            </div>
+          </div>
+
+          <div class="cve-row">
+            <div class="cve-package">
+              <span class="pkg-name">PyYAML</span>
+              <span class="pkg-version">5.3.1</span>
+            </div>
+            <div class="cve-meta">
+              <span class="cvss-score cvss-critical">9.8</span>
+              <span class="cve-id">CVE-2020-14343</span>
+              <span class="cve-unack">● Unacknowledged</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Recent Activity</div>
+          </div>
+          <div class="activity-feed">
+            <div class="activity-item">
+              <div class="activity-dot fix"></div>
+              <div class="activity-text"><strong>dev-b812</strong> accepted secure fix for SQL Injection</div>
+              <div class="activity-time">12m</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot escalation"></div>
+              <div class="activity-text">Escalation opened: <strong>Hardcoded credential</strong> — dev-a3f1</div>
+              <div class="activity-time">47m</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot resolved"></div>
+              <div class="activity-text"><strong>You</strong> approved override for dev-c009 (test fixture)</div>
+              <div class="activity-time">2h</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dismiss"></div>
+              <div class="activity-text"><strong>dev-4a17</strong> dismissed 2 Medium findings (path traversal)</div>
+              <div class="activity-time">3h</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

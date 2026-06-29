@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Security Companion — C4 Architecture Diagrams</title>
+<style>
+/* ─── RESET & BASE ─── */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#141414;--s1:#1A1A1A;--s2:#1E1E1E;--s3:#242424;--s4:#2C2C2C;
+  --t1:#E4E4E7;--t2:#A1A1AA;--t3:#71717A;--t4:#52525B;
+  --blue:#3B82F6;--green:#22C55E;--yellow:#EAB308;
+  --orange:#F97316;--red:#EF4444;--purple:#A855F7;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--t1);min-height:100vh}
+
+/* ─── HEADER ─── */
+header{background:var(--s2);border-bottom:1px solid var(--s4);padding:16px 40px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100}
+.logo{width:28px;height:28px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.hd-title{font-size:15px;font-weight:600}
+.hd-sub{font-size:11px;color:var(--t3);margin-top:1px}
+nav{margin-left:auto;display:flex;gap:4px}
+nav a{padding:5px 12px;border-radius:5px;font-size:11.5px;color:var(--t2);text-decoration:none;transition:all .15s;border:1px solid transparent}
+nav a:hover{background:var(--s3);color:var(--t1)}
+nav a.active{background:rgba(59,130,246,.12);color:#93C5FD;border-color:rgba(59,130,246,.25)}
+
+/* ─── MAIN ─── */
+main{max-width:1280px;margin:0 auto;padding:40px}
+.page-intro{margin-bottom:48px;padding-bottom:28px;border-bottom:1px solid var(--s4)}
+.page-intro h1{font-size:28px;font-weight:700;margin-bottom:8px}
+.page-intro p{font-size:13.5px;color:var(--t2);line-height:1.7;max-width:640px}
+
+/* ─── SECTION WRAPPER ─── */
+.section{margin-bottom:64px}
+.section-hd{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px}
+.level-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 10px;border-radius:9999px;background:rgba(59,130,246,.12);color:#93C5FD;border:1px solid rgba(59,130,246,.25);flex-shrink:0;margin-top:4px}
+.section-title{font-size:21px;font-weight:600;margin-bottom:5px}
+.section-desc{font-size:13px;color:var(--t2);line-height:1.7;max-width:660px}
+.diagram-card{background:var(--s2);border:1px solid var(--s4);border-radius:10px;overflow:hidden}
+.diagram-card-hd{background:var(--s3);border-bottom:1px solid var(--s4);padding:10px 20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3)}
+.diagram-body{padding:36px;overflow-x:auto}
+.decisions{margin-top:20px;padding:18px 22px;background:var(--s1);border:1px solid var(--s4);border-radius:8px}
+.decisions-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t4);margin-bottom:12px}
+.decisions ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.decisions li{font-size:12.5px;color:var(--t2);display:flex;gap:8px;align-items:flex-start;line-height:1.55}
+.decisions li::before{content:'→';color:var(--blue);flex-shrink:0;font-size:12px;margin-top:1px}
+.ad{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px;background:rgba(59,130,246,.12);color:#93C5FD;border:1px solid rgba(59,130,246,.2);font-family:'Consolas',monospace;margin-right:4px}
+
+/* ─── DIAGRAM PRIMITIVES ─── */
+/* Persons */
+.d-person{display:flex;flex-direction:column;align-items:center;gap:6px}
+.d-person-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid}
+.d-person-box{border-radius:7px;padding:8px 12px;text-align:center;border:2px solid;min-width:120px}
+.d-person-title{font-size:12px;font-weight:700;margin-bottom:2px}
+.d-person-role{font-size:10px;opacity:.75;line-height:1.4}
+
+/* Systems & containers */
+.d-box{border-radius:8px;padding:12px 16px;border:1.5px solid;min-width:130px}
+.d-box-title{font-size:12px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.d-box-desc{font-size:10.5px;opacity:.8;line-height:1.45}
+.d-box-tech{font-size:10px;font-style:italic;margin-top:4px;opacity:.6}
+
+/* System band label */
+.sys-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:3px;display:inline-block;margin-bottom:8px}
+
+/* Color families */
+.c-blue{background:rgba(59,130,246,.09);border-color:rgba(59,130,246,.3);color:#BFDBFE}
+.c-blue .d-box-title,.c-blue .d-person-title{color:#93C5FD}
+.c-blue .sys-label{background:rgba(59,130,246,.15);color:#93C5FD}
+
+.c-green{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.3);color:#BBF7D0}
+.c-green .d-box-title,.c-green .d-person-title{color:#86EFAC}
+.c-green .sys-label{background:rgba(34,197,94,.15);color:#86EFAC}
+
+.c-gray{background:rgba(82,82,91,.12);border-color:#2C2C2C;color:var(--t2)}
+.c-gray .d-box-title{color:var(--t1)}
+
+.c-purple{background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.3);color:#E9D5FF}
+.c-purple .d-box-title{color:#D8B4FE}
+
+.c-orange{background:rgba(249,115,22,.07);border-color:rgba(249,115,22,.3);color:#FED7AA}
+.c-orange .d-box-title{color:#FB923C}
+
+.c-yellow{background:rgba(234,179,8,.07);border-color:rgba(234,179,8,.3);color:#FEF08A}
+.c-yellow .d-box-title{color:#FDE047}
+
+/* Arrows (CSS) */
+.arr-h{display:flex;align-items:center;gap:0;flex-shrink:0}
+.arr-line{height:2px;flex:1;min-width:20px}
+.arr-head{font-size:11px;margin-left:-2px}
+.arr-label{font-size:9.5px;color:var(--t4);white-space:nowrap;text-align:center;margin-top:3px}
+.arr-v-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.arr-v{width:2px;min-height:16px;flex:1}
+.arr-v-head{font-size:10px;color:var(--t3);margin-top:-2px}
+
+/* ─── LEVEL 1 CONTEXT LAYOUT ─── */
+.ctx-grid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:0;min-width:860px;position:relative}
+.ctx-center{grid-column:2;grid-row:1/4;display:flex;align-items:center;justify-content:center;padding:20px}
+.ctx-top{grid-column:2;grid-row:0;display:flex;justify-content:center}
+
+/* L1 Zones */
+.ctx-users{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:32px;padding:20px;justify-content:center}
+.ctx-right{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;gap:16px;padding:20px;justify-content:center}
+.ctx-system{grid-column:2;grid-row:1/3;display:flex;align-items:center;justify-content:center;position:relative;padding:20px}
+.ctx-bottom{grid-column:1/4;display:flex;justify-content:center;gap:60px;padding:20px 20px 0;border-top:1px dashed var(--s4);margin-top:16px}
+
+/* Big system box */
+.sys-box{border-radius:12px;padding:24px 28px;border:2px solid;text-align:center;min-width:260px}
+.sys-box-name{font-size:18px;font-weight:800;margin-bottom:8px}
+.sys-box-desc{font-size:11px;opacity:.8;line-height:1.6;max-width:220px;margin:0 auto}
+
+/* Arrow grid for context */
+.ctx-arr-row{display:flex;align-items:center;gap:4px;margin:4px 0}
+.ctx-arr-label{font-size:9.5px;color:var(--t4);max-width:100px;text-align:center;line-height:1.3}
+
+/* ─── LEVEL 2 CONTAINER LAYOUT ─── */
+.cont-layout{display:flex;gap:20px;min-width:940px;align-items:flex-start}
+.cont-col-left{display:flex;flex-direction:column;gap:12px;flex-shrink:0;width:200px}
+.cont-center{flex:1;display:flex;flex-direction:column;gap:12px}
+.cont-col-right{display:flex;flex-direction:column;gap:12px;flex-shrink:0;width:190px}
+.zone-wrap{border-radius:8px;border:1px dashed;padding:16px;position:relative}
+.zone-wrap-label{position:absolute;top:-10px;left:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:1px 8px;border-radius:3px}
+.zone-blue{border-color:rgba(59,130,246,.3)}
+.zone-blue .zone-wrap-label{background:#141414;color:#93C5FD}
+.zone-green{border-color:rgba(34,197,94,.25)}
+.zone-green .zone-wrap-label{background:#141414;color:#86EFAC}
+.zone-yellow{border-color:rgba(234,179,8,.25)}
+.zone-yellow .zone-wrap-label{background:#141414;color:#FDE047}
+.zone-purple{border-color:rgba(168,85,247,.25)}
+.zone-purple .zone-wrap-label{background:#141414;color:#D8B4FE}
+
+/* ─── LEVEL 3 COMPONENT ─── */
+.comp-two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;min-width:900px}
+.comp-col{display:flex;flex-direction:column;gap:10px}
+.comp-inner-zone{border-radius:7px;border:1px solid;padding:12px;margin-top:6px}
+.comp-inner-green{border-color:rgba(34,197,94,.2);background:rgba(34,197,94,.03)}
+.comp-inner-yellow{border-color:rgba(234,179,8,.2);background:rgba(234,179,8,.03)}
+.comp-inner-blue{border-color:rgba(59,130,246,.2);background:rgba(59,130,246,.03)}
+.comp-inner-label{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t4);margin-bottom:8px}
+.chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.chip{border-radius:5px;padding:8px 9px;font-size:10.5px;line-height:1.4;border:1px solid}
+.chip strong{display:block;font-size:10.5px;font-weight:700;margin-bottom:2px}
+
+/* ─── LEVEL 4 DEPLOYMENT ─── */
+.dep-layout{display:flex;gap:16px;min-width:1000px;align-items:flex-start}
+.dep-col{display:flex;flex-direction:column;gap:10px}
+.dep-col-1{width:190px;flex-shrink:0}
+.dep-col-2{flex:1}
+.dep-col-3{width:170px;flex-shrink:0}
+.dep-row{display:flex;gap:10px;align-items:stretch}
+.dep-zone{border-radius:8px;border:1px dashed;padding:14px;position:relative;flex:1}
+.dep-zone-label{position:absolute;top:-9px;left:10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:1px 7px;border-radius:3px;background:#141414}
+.dep-zone-blue .dep-zone-label{color:#93C5FD;border:1px solid rgba(59,130,246,.3)}
+.dep-zone-blue{border-color:rgba(59,130,246,.25)}
+.dep-zone-green .dep-zone-label{color:#86EFAC;border:1px solid rgba(34,197,94,.3)}
+.dep-zone-green{border-color:rgba(34,197,94,.2)}
+.dep-zone-yellow .dep-zone-label{color:#FDE047;border:1px solid rgba(234,179,8,.3)}
+.dep-zone-yellow{border-color:rgba(234,179,8,.2)}
+.dep-zone-red .dep-zone-label{color:#FCA5A5;border:1px solid rgba(239,68,68,.3)}
+.dep-zone-red{border-color:rgba(239,68,68,.18);border-style:dashed}
+.dep-zone-purple .dep-zone-label{color:#D8B4FE;border:1px solid rgba(168,85,247,.3)}
+.dep-zone-purple{border-color:rgba(168,85,247,.2)}
+.sml{font-size:10.5px;line-height:1.4}
+.sml strong{display:block;font-size:11px;font-weight:700;margin-bottom:2px}
+.gap6{display:flex;flex-direction:column;gap:6px}
+.gap8{display:flex;flex-direction:column;gap:8px}
+.gap10{display:flex;flex-direction:column;gap:10px}
+.row-gap8{display:flex;gap:8px}
+.row-gap10{display:flex;gap:10px;align-items:flex-start}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SC</div>
+  <div>
+    <div class="hd-title">AI Security Companion — C4 Architecture Diagrams</div>
+    <div class="hd-sub">Implementation blueprint · 4 levels of zoom · No external dependencies</div>
+  </div>
+  <nav>
+    <a href="#ctx" class="active">L1 Context</a>
+    <a href="#cont">L2 Container</a>
+    <a href="#comp">L3 Component</a>
+    <a href="#dep">L4 Deployment</a>
+  </nav>
+</header>
+
+<main>
+<div class="page-intro">
+  <h1>C4 Architecture Diagrams</h1>
+  <p>Four levels of architectural zoom — from the system boundary down to the deployment topology. Each level answers a different question. Start at Level 1 to understand context, drill to Level 4 to understand where things run.</p>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     LEVEL 1 — SYSTEM CONTEXT
+══════════════════════════════════════════════════════════════ -->
+<div class="section" id="ctx">
+  <div class="section-hd">
+    <div class="level-badge">Level 1</div>
+    <div>
+      <div class="section-title">System Context</div>
+      <div class="section-desc">Who uses the AI Security Companion, which external systems it talks to, and what information flows between them.</div>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <div class="diagram-card-hd">C4 Context · Actors and External Systems</div>
+    <div class="diagram-body">
+    <div style="min-width:860px">
+
+      <!-- Row 1: users + system + external right -->
+      <div style="display:flex;gap:0;align-items:stretch">
+
+        <!-- LEFT: Users -->
+        <div style="width:200px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;gap:40px;padding:20px">
+          <div class="d-box c-blue" style="text-align:center">
+            <div style="font-size:26px;margin-bottom:6px">👩‍💻</div>
+            <div class="d-box-title" style="justify-content:center">Developer</div>
+            <div class="d-box-desc">Writes code in VS Code.<br>Receives real-time findings,<br>accepts fixes, dismisses<br>with a reason.</div>
+          </div>
+          <div class="d-box c-blue" style="text-align:center">
+            <div style="font-size:26px;margin-bottom:6px">🔐</div>
+            <div class="d-box-title" style="justify-content:center">Security Engineer</div>
+            <div class="d-box-desc">Reviews escalated findings.<br>Sets team policy.<br>Monitors organization<br>security posture.</div>
+          </div>
+        </div>
+
+        <!-- ARROWS left → center -->
+        <div style="width:80px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;gap:40px;padding:0 4px">
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--blue)"></div><div class="arr-head" style="color:var(--blue)">▶</div></div>
+            <div class="arr-label">Receives findings,<br>accepts fixes,<br>dismisses</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--blue)"></div><div class="arr-head" style="color:var(--blue)">▶</div></div>
+            <div class="arr-label">Reviews escalations,<br>sets policy,<br>views dashboard</div>
+          </div>
+        </div>
+
+        <!-- CENTER: Main system -->
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px">
+          <div class="sys-box c-green" style="text-align:center">
+            <div style="font-size:28px;margin-bottom:8px">🛡</div>
+            <div class="sys-box-name" style="color:#86EFAC">AI Security Companion</div>
+            <div style="height:1px;background:rgba(34,197,94,.2);margin:10px 0"></div>
+            <div class="sys-box-desc">Real-time security analysis<br>AI-powered fix generation<br>Override workflow + audit trail<br>GitHub PR gate<br>Security team dashboard</div>
+          </div>
+        </div>
+
+        <!-- ARROWS center → right -->
+        <div style="width:70px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 4px">
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--purple)"></div><div class="arr-head" style="color:var(--purple)">▶</div></div>
+            <div class="arr-label">Code snippets<br>≤200 LOC</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--purple)"></div><div class="arr-head" style="color:var(--purple)">▶</div></div>
+            <div class="arr-label">Failover<br>requests</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--t4)"></div><div class="arr-head" style="color:var(--t4)">▶</div></div>
+            <div class="arr-label">PR comments<br>Check Runs</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--orange)"></div><div class="arr-head" style="color:var(--orange)">▶</div></div>
+            <div class="arr-label">Events<br>(write-only)</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--t4)"></div><div class="arr-head" style="color:var(--t4)">▶</div></div>
+            <div class="arr-label">CVE<br>queries</div>
+          </div>
+        </div>
+
+        <!-- RIGHT: External systems -->
+        <div style="width:200px;flex-shrink:0;display:flex;flex-direction:column;gap:10px;padding:20px;justify-content:center">
+          <div class="d-box c-purple">
+            <div class="d-box-title">🤖 Anthropic Claude</div>
+            <div class="d-box-desc">Primary LLM for verification + fix generation</div>
+            <div class="d-box-tech">api.anthropic.com</div>
+          </div>
+          <div class="d-box c-purple">
+            <div class="d-box-title">🤖 OpenAI API</div>
+            <div class="d-box-desc">Fallback LLM — auto-activates on Anthropic timeout</div>
+            <div class="d-box-tech">api.openai.com</div>
+          </div>
+          <div class="d-box c-gray">
+            <div class="d-box-title">📁 GitHub</div>
+            <div class="d-box-desc">Source control + PR platform. Sends webhooks, receives Check Runs</div>
+          </div>
+          <div class="d-box c-orange">
+            <div class="d-box-title">📡 Microsoft Sentinel</div>
+            <div class="d-box-desc">Customer SIEM — receives events (write-only stream)</div>
+          </div>
+          <div class="d-box c-gray">
+            <div class="d-box-title">🗄 OSV / NVD</div>
+            <div class="d-box-desc">Open Source Vulnerability database for SCA</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: VS Code + GitHub webhook arrow at bottom -->
+      <div style="margin-top:20px;padding-top:20px;border-top:1px dashed var(--s4);display:flex;justify-content:center;gap:80px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div class="d-box c-blue" style="text-align:center;min-width:150px">
+            <div class="d-box-title" style="justify-content:center">VS Code</div>
+            <div class="d-box-desc">Developer's IDE.<br>Hosts the extension.</div>
+          </div>
+          <div style="font-size:9.5px;color:var(--t4)">Extension injects diagnostics, panels, pre-commit hook</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="d-box c-gray" style="min-width:100px;text-align:center">
+              <div class="d-box-title" style="justify-content:center">GitHub</div>
+              <div class="d-box-desc">PR webhook</div>
+            </div>
+            <div>
+              <div class="arr-h"><div class="arr-line" style="background:var(--t3);width:40px;min-width:40px"></div><div class="arr-head" style="color:var(--t3)">▶</div></div>
+              <div class="arr-label">HMAC-verified<br>POST webhook</div>
+            </div>
+            <div class="d-box c-green" style="min-width:100px;text-align:center">
+              <div class="d-box-title" style="justify-content:center">Companion</div>
+              <div class="d-box-desc">github-webhook<br>Lambda</div>
+            </div>
+          </div>
+          <div style="font-size:9.5px;color:var(--t4)">The one inbound external → system flow; HMAC-SHA256 verified (AD-8)</div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+  </div>
+
+  <div class="decisions">
+    <div class="decisions-title">Key decisions at this level</div>
+    <ul>
+      <li><span class="ad">AD-5</span> Code privacy: only function-scope snippets ≤200 LOC leave the developer's machine. No file paths, comments, or full imports.</li>
+      <li><span class="ad">AD-6</span> Sentinel is write-only. The companion pushes events to Sentinel; Sentinel cannot read or modify the companion's audit data.</li>
+      <li><span class="ad">AD-4</span> Two LLM providers at the context boundary — Anthropic primary, OpenAI fallback — both behind a single <code>LlmClient</code> interface.</li>
+      <li><span class="ad">AD-8</span> GitHub sends webhooks to us (push model, not polling). HMAC-SHA256 verification required on every inbound webhook before any processing.</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     LEVEL 2 — CONTAINER
+══════════════════════════════════════════════════════════════ -->
+<div class="section" id="cont">
+  <div class="section-hd">
+    <div class="level-badge">Level 2</div>
+    <div>
+      <div class="section-title">Container</div>
+      <div class="section-desc">The deployable units inside the system — VS Code extension, serverless backend, security dashboard, GitHub integration — and how they communicate.</div>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <div class="diagram-card-hd">C4 Container · Deployable Units + Technology Choices</div>
+    <div class="diagram-body">
+    <div style="min-width:940px">
+
+      <div style="display:flex;gap:16px;align-items:flex-start">
+
+        <!-- COLUMN 1: Developer machine -->
+        <div style="width:210px;flex-shrink:0">
+          <div class="zone-wrap zone-blue" style="padding-top:22px">
+            <div class="zone-wrap-label" style="background:#141414;color:#93C5FD;border:1px solid rgba(59,130,246,.3)">Developer · VS Code</div>
+            <div class="gap8">
+              <div class="d-box c-blue">
+                <div class="d-box-title">Extension Host</div>
+                <div class="d-box-desc">Diagnostics · Code Actions<br>Webview panels · Status bar<br>Pre-commit hook<br><em style="color:var(--t4)">Zero analysis logic</em></div>
+                <div class="d-box-tech">TypeScript · VS Code API</div>
+              </div>
+              <div style="display:flex;justify-content:center;padding:2px 0">
+                <div style="text-align:center">
+                  <div style="height:16px;width:1px;background:rgba(59,130,246,.4);margin:0 auto"></div>
+                  <div style="font-size:9px;color:var(--t4)">LSP JSON-RPC (local pipe)</div>
+                  <div style="height:16px;width:1px;background:rgba(59,130,246,.4);margin:0 auto"></div>
+                </div>
+              </div>
+              <div class="d-box c-blue">
+                <div class="d-box-title">Language Server</div>
+                <div class="d-box-desc">Tree-sitter AST parsing<br>Semgrep subprocess (SAST)<br>Gitleaks subprocess (secrets)<br>OSV Scanner subprocess (SCA)<br>Debounce scheduler<br>In-process LRU cache</div>
+                <div class="d-box-tech">TypeScript · Node.js 22</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center;padding:8px">
+            <div style="font-size:9.5px;color:var(--t4)">CLI binaries bundled in VSIX</div>
+            <div style="font-size:9px;color:var(--t4);margin-top:2px">semgrep · gitleaks · osv-scanner</div>
+          </div>
+        </div>
+
+        <!-- ARROWS left → backend -->
+        <div style="width:72px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-top:40px">
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--green)"></div><div class="arr-head" style="color:var(--green)">▶</div></div>
+            <div class="arr-label">POST /v1/analysis<br>Bearer JWT</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--green)"></div><div class="arr-head" style="color:var(--green)">▶</div></div>
+            <div class="arr-label">POST /v1/audit<br>/events</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--green)"></div><div class="arr-head" style="color:var(--green)">▶</div></div>
+            <div class="arr-label">GET /v1/policy<br>GET /v1/cve</div>
+          </div>
+        </div>
+
+        <!-- COLUMN 2: Backend -->
+        <div style="flex:1">
+          <div class="zone-wrap zone-green" style="padding-top:22px">
+            <div class="zone-wrap-label" style="background:#141414;color:#86EFAC;border:1px solid rgba(34,197,94,.3)">AWS Backend · Lambda + API Gateway · Node.js 22</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+              <div class="d-box c-green">
+                <div class="d-box-title">analysis-proxy</div>
+                <div class="d-box-desc">Snippet validate · Redis cache · LLM API call · Rate limit</div>
+              </div>
+              <div class="d-box c-green">
+                <div class="d-box-title">audit-service</div>
+                <div class="d-box-desc">Append-only DynamoDB · Hash chain · Sentinel forward</div>
+              </div>
+              <div class="d-box c-green">
+                <div class="d-box-title">escalation-service</div>
+                <div class="d-box-desc">SQS consumer · Escalation record · Dashboard alert</div>
+              </div>
+              <div class="d-box c-green">
+                <div class="d-box-title">policy-service</div>
+                <div class="d-box-desc">Team policy CRUD · Version management · Sync</div>
+              </div>
+              <div class="d-box c-green">
+                <div class="d-box-title">cve-service</div>
+                <div class="d-box-desc">OSV API proxy · CVSS enrichment · DynamoDB cache</div>
+              </div>
+              <div class="d-box c-green">
+                <div class="d-box-title">github-webhook</div>
+                <div class="d-box-desc">HMAC-SHA256 verify · PR diff analysis · Octokit</div>
+              </div>
+              <div class="d-box c-green">
+                <div class="d-box-title">dashboard-api</div>
+                <div class="d-box-desc">Aggregation queries · Escalation mgmt · Metrics</div>
+              </div>
+              <div class="d-box c-green">
+                <div class="d-box-title">cognito-authorizer</div>
+                <div class="d-box-desc">JWT RS256 verify · tenantId extraction · API GW auth</div>
+              </div>
+            </div>
+            <!-- Data layer -->
+            <div style="border-top:1px solid rgba(34,197,94,.15);padding-top:10px;display:flex;gap:8px">
+              <div class="d-box c-yellow" style="flex:1">
+                <div class="d-box-title">DynamoDB</div>
+                <div class="d-box-desc">AuditLog · Policy<br>EscalationQueue · CVECache<br>KMS-encrypted · on-demand</div>
+              </div>
+              <div class="d-box c-yellow" style="flex:1">
+                <div class="d-box-title">ElastiCache Redis</div>
+                <div class="d-box-desc">Serverless · LLM response cache<br>Key: SHA-256(snippet) · TTL 1h</div>
+              </div>
+              <div class="d-box c-yellow" style="flex:1">
+                <div class="d-box-title">SQS Queue</div>
+                <div class="d-box-desc">escalation-queue<br>DLQ · 3 retries<br>At-least-once delivery</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ARROWS backend → right -->
+        <div style="width:56px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:40px">
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--purple)"></div><div class="arr-head" style="color:var(--purple)">▶</div></div>
+            <div class="arr-label">LLM API<br>HTTPS</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--t4)"></div><div class="arr-head" style="color:var(--t4)">▶</div></div>
+            <div class="arr-label">Octokit<br>REST API</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--orange)"></div><div class="arr-head" style="color:var(--orange)">▶</div></div>
+            <div class="arr-label">Azure Monitor<br>write-only</div>
+          </div>
+          <div>
+            <div class="arr-h"><div class="arr-line" style="background:var(--t4)"></div><div class="arr-head" style="color:var(--t4)">▶</div></div>
+            <div class="arr-label">OSV API<br>CVE data</div>
+          </div>
+        </div>
+
+        <!-- COLUMN 3: External + Dashboard -->
+        <div style="width:185px;flex-shrink:0;display:flex;flex-direction:column;gap:10px">
+          <div class="d-box c-purple">
+            <div class="d-box-title">🤖 Anthropic / OpenAI</div>
+            <div class="d-box-desc">LLM providers<br>Tool-calling structured output</div>
+          </div>
+          <div class="d-box c-gray">
+            <div class="d-box-title">📁 GitHub API</div>
+            <div class="d-box-desc">PR comments · Check Runs<br>Webhook source</div>
+          </div>
+          <div class="d-box c-orange">
+            <div class="d-box-title">📡 Sentinel</div>
+            <div class="d-box-desc">Azure Monitor endpoint<br>Write-only event stream</div>
+          </div>
+          <div class="d-box c-gray">
+            <div class="d-box-title">🗄 OSV Database</div>
+            <div class="d-box-desc">api.osv.dev<br>CVE data for SCA</div>
+          </div>
+          <div style="height:1px;background:var(--s4);margin:4px 0"></div>
+          <div class="zone-wrap zone-purple" style="padding-top:20px">
+            <div class="zone-wrap-label" style="background:#141414;color:#D8B4FE;border:1px solid rgba(168,85,247,.3)">Dashboard · Next.js 15</div>
+            <div class="d-box c-purple">
+              <div class="d-box-title">🔐 Security Engineer</div>
+              <div class="d-box-desc">Escalation queue<br>Metrics · Policy<br>Activity feed</div>
+              <div class="d-box-tech">shadcn/ui · Tailwind</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div class="decisions">
+    <div class="decisions-title">Key decisions at this level</div>
+    <ul>
+      <li><span class="ad">AD-2</span> Extension Host and Language Server are separate OS processes. Extension Host owns all VS Code UI APIs; Language Server owns all analysis. LSP JSON-RPC is the only inter-process channel.</li>
+      <li><span class="ad">AD-9</span> CLI tools (Semgrep, Gitleaks, OSV Scanner) are subprocess-only — never imported as npm libraries. Avoids LGPL/license contamination of the extension bundle.</li>
+      <li><span class="ad">AD-7</span> Multi-tenancy: every Lambda validates <code>tenantId</code> claim from the JWT before executing any DynamoDB query. A mismatch returns 403 before any DB operation.</li>
+      <li><span class="ad">AD-10</span> Dependency direction is one-way: Extension → Backend API. The backend never initiates a connection to the VS Code extension.</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     LEVEL 3 — COMPONENT
+══════════════════════════════════════════════════════════════ -->
+<div class="section" id="comp">
+  <div class="section-hd">
+    <div class="level-badge">Level 3</div>
+    <div>
+      <div class="section-title">Component</div>
+      <div class="section-desc">Inside the two most complex containers: the Language Server (analysis engine on the left) and the Backend API Lambda layer (on the right).</div>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <div class="diagram-card-hd">C4 Component · Language Server (left) and Backend API (right)</div>
+    <div class="diagram-body">
+    <div class="comp-two-col">
+
+      <!-- ── LEFT: Language Server ── -->
+      <div class="comp-col">
+        <div style="font-size:12px;font-weight:700;color:#93C5FD;padding:6px 10px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:5px;margin-bottom:4px">Language Server Process · Node.js 22</div>
+
+        <div class="d-box c-blue">
+          <div class="d-box-title">Scheduler</div>
+          <div class="d-box-desc">Debounce: 800ms (keystroke) / 300ms (paste). Change queue management. Trailing-edge fire only.</div>
+        </div>
+
+        <div class="arr-v-wrap" style="height:12px"><div class="arr-v" style="background:rgba(59,130,246,.4)"></div></div>
+
+        <div class="d-box c-blue">
+          <div class="d-box-title">Tree-sitter Parser</div>
+          <div class="d-box-desc">Incremental AST parsing. Function boundary detection. Language grammar loading (JS/TS/Python/Java).</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="flex:1;height:1px;background:rgba(59,130,246,.3)"></div>
+          <div style="font-size:9.5px;color:var(--t4)">cache miss</div>
+          <div style="flex:1;height:1px;background:rgba(59,130,246,.3)"></div>
+        </div>
+
+        <div class="d-box c-blue">
+          <div class="d-box-title">In-process LRU Cache</div>
+          <div class="d-box-desc">Key: SHA-256(fileUri + funcBody). Max 500 entries. TTL 30 min. Cache hit → skip pipeline.</div>
+        </div>
+
+        <div class="arr-v-wrap" style="height:12px"><div class="arr-v" style="background:rgba(59,130,246,.4)"></div></div>
+
+        <!-- Analysis pipeline zone -->
+        <div class="comp-inner-zone comp-inner-green">
+          <div class="comp-inner-label" style="color:#86EFAC">Analysis Pipeline · packages/core/analysis-pipeline</div>
+          <div class="gap6">
+            <div class="d-box c-green">
+              <div class="d-box-title">RuleEngine</div>
+              <div class="d-box-desc">Invokes Semgrep subprocess and Gitleaks subprocess. Assembles structured candidates.</div>
+            </div>
+            <div class="arr-v-wrap" style="height:10px"><div class="arr-v" style="background:rgba(34,197,94,.3)"></div></div>
+            <div class="d-box c-green">
+              <div class="d-box-title">ContextExtractor</div>
+              <div class="d-box-desc">Strips comments and paths. Validates ≤200 LOC. Normalizes imports. No-op if zero candidates.</div>
+            </div>
+            <div class="arr-v-wrap" style="height:10px"><div class="arr-v" style="background:rgba(34,197,94,.3)"></div></div>
+            <div class="d-box c-green">
+              <div class="d-box-title">LlmVerifier</div>
+              <div class="d-box-desc">Calls LlmClient.verify(). Structured tool-calling output only. Timeout 5s → failover. Skipped when candidates = 0.</div>
+            </div>
+            <div class="arr-v-wrap" style="height:10px"><div class="arr-v" style="background:rgba(34,197,94,.3)"></div></div>
+            <div class="d-box c-green">
+              <div class="d-box-title">ConfidenceGate</div>
+              <div class="d-box-desc">Threshold ≥ 0.80. Suppresses below. Emits confirmed Finding objects. Updates LRU cache.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arr-v-wrap" style="height:12px"><div class="arr-v" style="background:rgba(59,130,246,.3)"></div></div>
+
+        <!-- Adapters zone -->
+        <div class="comp-inner-zone comp-inner-yellow">
+          <div class="comp-inner-label" style="color:#FDE047">Adapters · packages/adapters/</div>
+          <div class="chip-grid">
+            <div class="chip c-yellow"><strong>SemgrepRunner</strong>execFile('semgrep')<br>--json --lang<br>pinned binary</div>
+            <div class="chip c-yellow"><strong>GitleaksRunner</strong>execFile('gitleaks')<br>--report-format json<br>file-save trigger</div>
+            <div class="chip c-yellow"><strong>OsvScanner</strong>execFile('osv-scanner')<br>--format json<br>manifest change</div>
+            <div class="chip c-yellow"><strong>LlmClient</strong>AnthropicClient (primary)<br>OpenAIClient (failover)<br>Abstract interface</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <div class="d-box c-blue" style="flex:1">
+            <div class="d-box-title">AuditClient</div>
+            <div class="d-box-desc">HTTPS → audit-service Lambda</div>
+          </div>
+          <div class="d-box c-blue" style="flex:1">
+            <div class="d-box-title">PolicyClient</div>
+            <div class="d-box-desc">HTTPS → policy-service Lambda. 5-min local cache.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: Backend API ── -->
+      <div class="comp-col">
+        <div style="font-size:12px;font-weight:700;color:#86EFAC;padding:6px 10px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:5px;margin-bottom:4px">Backend Lambda Layer · Node.js 22 · apps/api/</div>
+
+        <!-- Cognito authorizer -->
+        <div class="d-box c-gray">
+          <div class="d-box-title">cognito-authorizer</div>
+          <div class="d-box-desc">JWT RS256 verify. tenantId claim extraction. Scope check. API Gateway Lambda authorizer — runs on every request.</div>
+        </div>
+
+        <div class="arr-v-wrap" style="height:10px"><div class="arr-v" style="background:var(--t4)"></div></div>
+
+        <!-- Hot path -->
+        <div class="comp-inner-zone" style="border-color:rgba(239,68,68,.25);background:rgba(239,68,68,.03)">
+          <div class="comp-inner-label" style="color:#FCA5A5">Hot Path (P95 ≤ 200ms target)</div>
+          <div class="d-box c-green">
+            <div class="d-box-title">analysis-proxy</div>
+            <div class="d-box-desc">1. Validate snippet ≤200 LOC<br>2. Redis GET (cache check)<br>3. Call Anthropic tool-calling API<br>4. Redis SET (cache write, 1h TTL)<br>5. Return typed AnalysisResponse</div>
+          </div>
+        </div>
+
+        <div class="arr-v-wrap" style="height:10px"><div class="arr-v" style="background:var(--t4)"></div></div>
+
+        <!-- Audit + Escalation -->
+        <div class="comp-inner-zone comp-inner-blue">
+          <div class="comp-inner-label" style="color:#93C5FD">Audit + Escalation Path</div>
+          <div class="gap6">
+            <div class="d-box c-green">
+              <div class="d-box-title">audit-service</div>
+              <div class="d-box-desc">JWT + tenantId validate. DynamoDB conditional PUT <code style="font-size:9px;color:#FDE047">attribute_not_exists(sk)</code>. Hash-chain SHA-256. Async Sentinel forward.</div>
+            </div>
+            <div class="d-box c-green">
+              <div class="d-box-title">escalation-service</div>
+              <div class="d-box-desc">SQS consumer. Invokes OverrideEvaluator + PolicyEngine (domain core). Writes DynamoDB escalation record. Triggers dashboard alert.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arr-v-wrap" style="height:10px"><div class="arr-v" style="background:var(--t4)"></div></div>
+
+        <!-- Support services -->
+        <div class="comp-inner-zone comp-inner-green" style="border-color:rgba(82,82,91,.3);background:rgba(82,82,91,.05)">
+          <div class="comp-inner-label">Support Services</div>
+          <div class="chip-grid">
+            <div class="chip c-green"><strong>policy-service</strong>Team policy CRUD<br>Version management<br>DynamoDB R/W</div>
+            <div class="chip c-green"><strong>cve-service</strong>OSV API proxy<br>CVSS enrichment<br>DynamoDB TTL cache</div>
+            <div class="chip c-green"><strong>dashboard-api</strong>Aggregation queries<br>Escalation R/W<br>MTTR / fix rate</div>
+            <div class="chip c-green"><strong>github-webhook</strong>HMAC-SHA256 verify<br>PR diff analysis<br>Octokit comments</div>
+          </div>
+        </div>
+
+        <div class="arr-v-wrap" style="height:10px"><div class="arr-v" style="background:var(--t4)"></div></div>
+
+        <!-- Domain core -->
+        <div class="comp-inner-zone comp-inner-green">
+          <div class="comp-inner-label" style="color:#86EFAC">Domain Core · packages/core/ (Lambda layer)</div>
+          <div class="chip-grid">
+            <div class="chip c-green"><strong>OverrideEvaluator</strong>Policy threshold check<br>Reason classification<br>Escalate/accept decision</div>
+            <div class="chip c-green"><strong>AuditLogger</strong>Entry construction<br>Hash chaining logic<br>Pure — no I/O</div>
+            <div class="chip c-green"><strong>PolicyEngine</strong>YAML policy parsing<br>Rule application<br>Threshold evaluation</div>
+            <div class="chip c-green"><strong>AnalysisPipeline</strong>Stage orchestration<br>Confidence gate<br>Finding assembly</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div class="decisions">
+    <div class="decisions-title">Key decisions at this level</div>
+    <ul>
+      <li><span class="ad">AD-1</span> Domain core (OverrideEvaluator, AuditLogger, PolicyEngine) has zero I/O dependencies — pure functions. Lambda functions call domain, then call adapters. Never the reverse.</li>
+      <li><span class="ad">AD-3</span> Pipeline stage order is fixed: Semgrep → context filter → LLM (only if candidates > 0) → confidence gate. No stage may be reordered or skipped except LLM when candidates = 0.</li>
+      <li><span class="ad">AD-6</span> <code>audit-service</code> is the sole writer to the AuditLog DynamoDB table. All other components write audit events through it, never directly to the table.</li>
+      <li><span class="ad">AD-11</span> Incremental analysis: Language Server tracks function hashes; only cache-miss functions enter the pipeline. In-process LRU max 500 entries, 30-min TTL.</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     LEVEL 4 — DEPLOYMENT
+══════════════════════════════════════════════════════════════ -->
+<div class="section" id="dep">
+  <div class="section-hd">
+    <div class="level-badge">Level 4</div>
+    <div>
+      <div class="section-title">Deployment</div>
+      <div class="section-desc">Where each container runs, AWS services involved, network boundaries, and how external connections are established. MVP single-region topology.</div>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <div class="diagram-card-hd">C4 Deployment · MVP Single-Region AWS Topology (us-east-1)</div>
+    <div class="diagram-body">
+    <div style="min-width:1000px">
+
+      <div style="display:flex;gap:14px;align-items:flex-start">
+
+        <!-- COL 1: Developer machine -->
+        <div style="width:175px;flex-shrink:0">
+          <div class="dep-zone dep-zone-blue" style="padding-top:22px">
+            <div class="dep-zone-label">Developer Machine</div>
+            <div class="gap8">
+              <div class="d-box c-blue sml">
+                <strong>VS Code (IDE host)</strong>
+                <div>Hosts Extension Host process</div>
+              </div>
+              <div class="d-box c-blue sml">
+                <strong>companion.vsix</strong>
+                <div>Extension Host + Language Server<br>Bundled CLI binaries:<br>· semgrep (pinned)<br>· gitleaks (pinned)<br>· osv-scanner (pinned)</div>
+              </div>
+              <div class="d-box c-gray sml">
+                <strong>OS Keychain</strong>
+                <div>Extension API key<br>(VS Code SecretStorage)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ARROW → AWS -->
+        <div style="display:flex;flex-direction:column;justify-content:center;padding-top:60px;width:50px;flex-shrink:0">
+          <div class="arr-h"><div class="arr-line" style="background:var(--green)"></div><div class="arr-head" style="color:var(--green)">▶</div></div>
+          <div class="arr-label">HTTPS<br>Bearer JWT</div>
+        </div>
+
+        <!-- COL 2: AWS -->
+        <div style="flex:1">
+          <div class="dep-zone dep-zone-green" style="padding-top:22px">
+            <div class="dep-zone-label">AWS us-east-1 (MVP region)</div>
+
+            <!-- API GW + Auth row -->
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <div class="d-box c-green sml" style="flex:1">
+                <strong>API Gateway (REST v2)</strong>
+                <div>Regional endpoint · WAF enabled<br>Throttle: 1000 RPS burst<br>Lambda authorizer on all routes</div>
+              </div>
+              <div class="d-box c-gray sml" style="flex:1">
+                <strong>Cognito User Pool</strong>
+                <div>SAML/OIDC federation<br>JWT RS256 issuer<br>Dashboard auth</div>
+              </div>
+              <div class="d-box c-gray sml" style="flex:1">
+                <strong>SSM Parameter Store</strong>
+                <div>SecureString (KMS)<br>/companion/{'{env}'}/*<br>LLM keys · GH App key<br>Sentinel credentials</div>
+              </div>
+            </div>
+
+            <!-- VPC zone -->
+            <div class="dep-zone dep-zone-green" style="padding-top:20px;border-style:dashed">
+              <div class="dep-zone-label">VPC · Private Subnets</div>
+
+              <!-- Lambda grid -->
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px">
+                <div class="d-box c-green sml">
+                  <strong>analysis-proxy</strong>
+                  <div>512MB · 30s timeout<br>→ Redis · Anthropic</div>
+                </div>
+                <div class="d-box c-green sml">
+                  <strong>audit-service</strong>
+                  <div>256MB · 10s timeout<br>→ DynamoDB · SQS</div>
+                </div>
+                <div class="d-box c-green sml">
+                  <strong>escalation-service</strong>
+                  <div>256MB · SQS trigger<br>→ DynamoDB</div>
+                </div>
+                <div class="d-box c-green sml">
+                  <strong>policy-service</strong>
+                  <div>256MB · 10s timeout<br>→ DynamoDB</div>
+                </div>
+                <div class="d-box c-green sml">
+                  <strong>cve-service</strong>
+                  <div>256MB · 30s timeout<br>→ DynamoDB · OSV API</div>
+                </div>
+                <div class="d-box c-green sml">
+                  <strong>github-webhook</strong>
+                  <div>512MB · 30s timeout<br>→ GitHub API</div>
+                </div>
+                <div class="d-box c-green sml">
+                  <strong>dashboard-api</strong>
+                  <div>256MB · 30s timeout<br>→ DynamoDB</div>
+                </div>
+                <div class="d-box c-gray sml">
+                  <strong>cognito-authorizer</strong>
+                  <div>128MB · 3s timeout<br>All routes</div>
+                </div>
+              </div>
+
+              <!-- Shared layer -->
+              <div class="d-box c-gray sml" style="margin-bottom:10px;text-align:center">
+                <strong>Lambda Layer — packages/core/</strong>
+                <div>Domain code shared across all Lambdas: OverrideEvaluator · AuditLogger · PolicyEngine · AnalysisPipeline</div>
+              </div>
+
+              <!-- Data stores -->
+              <div style="display:flex;gap:8px">
+                <div class="d-box c-yellow sml" style="flex:1">
+                  <strong>DynamoDB (on-demand)</strong>
+                  <div>AuditLog · Policy<br>EscalationQueue · CVECache<br>KMS CMK encrypted<br>VPC endpoint (no public route)</div>
+                </div>
+                <div class="d-box c-yellow sml" style="flex:1">
+                  <strong>ElastiCache Redis Serverless</strong>
+                  <div>TLS in-transit<br>Encrypted at rest<br>VPC endpoint<br>Auto-scales</div>
+                </div>
+                <div class="d-box c-yellow sml" style="flex:1">
+                  <strong>SQS</strong>
+                  <div>escalation-queue<br>DLQ (3 retries)<br>At-least-once delivery</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EventBridge -->
+            <div class="d-box c-gray sml" style="margin-top:8px">
+              <strong>EventBridge</strong> — CVE cache refresh rule: <code style="font-size:9.5px;color:#FDE047">rate(1 hour)</code> → cve-service Lambda
+            </div>
+          </div>
+        </div>
+
+        <!-- COL 3: Dashboard + External -->
+        <div style="width:170px;flex-shrink:0;display:flex;flex-direction:column;gap:10px">
+
+          <div class="dep-zone dep-zone-purple" style="padding-top:20px">
+            <div class="dep-zone-label">Dashboard Hosting</div>
+            <div class="gap6">
+              <div class="d-box c-purple sml">
+                <strong>CloudFront</strong>
+                <div>OAC → S3<br>HTTPS · global CDN</div>
+              </div>
+              <div class="d-box c-purple sml">
+                <strong>S3 Bucket</strong>
+                <div>Next.js static build<br>+ API routes via Lambda</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dep-zone dep-zone-red" style="padding-top:20px">
+            <div class="dep-zone-label">External Services</div>
+            <div class="gap6">
+              <div class="d-box c-purple sml">
+                <strong>Anthropic API</strong>
+                <div>api.anthropic.com<br>HTTPS · primary LLM</div>
+              </div>
+              <div class="d-box c-purple sml">
+                <strong>OpenAI API</strong>
+                <div>api.openai.com<br>HTTPS · failover only</div>
+              </div>
+              <div class="d-box c-gray sml">
+                <strong>GitHub API</strong>
+                <div>api.github.com<br>Webhook → API GW<br>Octokit outbound</div>
+              </div>
+              <div class="d-box c-orange sml">
+                <strong>Azure Monitor</strong>
+                <div>{'{ws}'}.ods.opinsights<br>.azure.com<br>HTTPS POST · write-only</div>
+              </div>
+              <div class="d-box c-gray sml">
+                <strong>OSV API</strong>
+                <div>api.osv.dev<br>HTTPS · CVE data</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div class="decisions">
+    <div class="decisions-title">Key decisions at this level</div>
+    <ul>
+      <li><span class="ad">AD-9</span> CLI binaries (Semgrep, Gitleaks, OSV Scanner) are bundled inside the VSIX and run on the developer's machine — not in the cloud. The Language Server manages their subprocess lifecycle.</li>
+      <li>Lambda functions run in a VPC private subnet. DynamoDB and ElastiCache are accessed via VPC endpoints — no public internet route for data layer traffic.</li>
+      <li>SSM Parameter Store SecureString (KMS) holds all secrets: LLM API keys, GitHub App private key, Sentinel workspace credentials. No <code>.env</code> files in Lambda.</li>
+      <li>CloudFront serves the Next.js dashboard. The dashboard calls the same API Gateway the extension uses — no separate dashboard backend needed in v1.</li>
+      <li>Multi-region deploy is CDK config only: <code>AWS_REGION</code> parameter + DynamoDB Global Tables when a customer requires EU data residency. No architecture change required.</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+<script>
+  // Sync nav active state on scroll
+  const ids = ['ctx','cont','comp','dep'];
+  const links = {};
+  ids.forEach(id => { links[id] = document.querySelector('nav a[href="#'+id+'"]'); });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        ids.forEach(id => links[id].classList.remove('active'));
+        links[e.target.id] && links[e.target.id].classList.add('active');
+      }
+    });
+  }, { threshold: 0.25 });
+
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+</script>
+</body>
+</html>

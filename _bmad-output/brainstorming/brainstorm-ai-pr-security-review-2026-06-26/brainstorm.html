@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Security Companion — Brainstorm Session · 2026-06-26</title>
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #13161b;
+    --surface2: #1a1e25;
+    --border: #252a34;
+    --border-bright: #2e3545;
+    --amber: #f5a623;
+    --amber-dim: #c87d10;
+    --amber-glow: rgba(245,166,35,0.12);
+    --green: #39d353;
+    --green-dim: #2aaa40;
+    --green-glow: rgba(57,211,83,0.10);
+    --red: #f85149;
+    --red-glow: rgba(248,81,73,0.10);
+    --blue: #58a6ff;
+    --blue-glow: rgba(88,166,255,0.10);
+    --purple: #bc8cff;
+    --purple-glow: rgba(188,140,255,0.10);
+    --cyan: #39c5cf;
+    --text: #cdd9e5;
+    --text-dim: #768390;
+    --text-faint: #444c56;
+    --mono: 'Courier New', 'Lucida Console', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* ── SCANLINES OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  section { margin-bottom: 80px; }
+
+  h1, h2, h3, h4 { font-family: var(--sans); font-weight: 700; letter-spacing: -0.02em; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 100px 0 80px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -200px;
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse at center, rgba(245,166,35,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: 20px; right: -100px;
+    width: 500px; height: 400px;
+    background: radial-gradient(ellipse at center, rgba(57,211,83,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 7vw, 72px);
+    line-height: 1.05;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--amber) 60%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-tagline {
+    font-size: 19px;
+    color: var(--text-dim);
+    max-width: 560px;
+    margin-bottom: 36px;
+    font-style: italic;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .hero-chip {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--border-bright);
+    border-radius: 20px;
+    color: var(--text-dim);
+    background: var(--surface);
+  }
+
+  .hero-chip span { color: var(--amber); }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+
+  .section-icon {
+    font-size: 20px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .section-header h2 {
+    font-size: 26px;
+    color: var(--text);
+  }
+
+  .section-header .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+    margin-bottom: 80px;
+  }
+
+  /* ── PIVOT SECTION ── */
+  .pivot-stage {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .pivot-stage::before {
+    content: 'PIVOT';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 120px;
+    font-weight: 900;
+    color: rgba(245,166,35,0.04);
+    letter-spacing: 0.3em;
+    pointer-events: none;
+    white-space: nowrap;
+    font-family: var(--mono);
+  }
+
+  .pivot-columns {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+  }
+
+  .pivot-side {
+    padding: 44px 40px;
+  }
+
+  .pivot-before {
+    background: rgba(248,81,73,0.03);
+    border-right: 1px solid var(--border);
+  }
+
+  .pivot-after {
+    background: rgba(57,211,83,0.04);
+  }
+
+  .pivot-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .pivot-arrow-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pivot-arrow-line {
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(to bottom, var(--amber-dim), var(--amber));
+  }
+
+  .pivot-arrow-head {
+    font-size: 24px;
+    color: var(--amber);
+    text-shadow: 0 0 12px var(--amber);
+  }
+
+  .pivot-arrow-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+  }
+
+  .pivot-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .pivot-tag.before {
+    background: rgba(248,81,73,0.15);
+    color: var(--red);
+    border: 1px solid rgba(248,81,73,0.3);
+  }
+
+  .pivot-tag.after {
+    background: rgba(57,211,83,0.12);
+    color: var(--green);
+    border: 1px solid rgba(57,211,83,0.3);
+  }
+
+  .pivot-side h3 {
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .pivot-before h3 { color: #9d6b68; }
+  .pivot-after h3 { color: var(--green); }
+
+  .pivot-desc {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .pivot-bullets {
+    list-style: none;
+  }
+
+  .pivot-bullets li {
+    font-size: 13px;
+    padding: 5px 0;
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-dim);
+  }
+
+  .pivot-bullets.before li::before {
+    content: '—';
+    position: absolute; left: 0;
+    color: var(--red);
+    opacity: 0.6;
+  }
+
+  .pivot-bullets.after li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--green);
+  }
+
+  .pivot-quote {
+    margin-top: 36px;
+    padding: 24px 32px;
+    background: var(--amber-glow);
+    border: 1px solid rgba(245,166,35,0.25);
+    border-radius: 10px;
+    border-left: 3px solid var(--amber);
+  }
+
+  .pivot-quote p {
+    font-style: italic;
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .pivot-quote cite {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--amber);
+    font-family: var(--mono);
+    font-style: normal;
+  }
+
+  /* ── PRINCIPLES ── */
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2px;
+    background: var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .principle-cell {
+    background: var(--surface);
+    padding: 26px 24px;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .principle-cell:hover { background: var(--surface2); }
+
+  .principle-num {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--border-bright);
+    line-height: 1;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .principle-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .principle-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+
+  /* ── FEATURE CLUSTERS ── */
+  .cluster { margin-bottom: 36px; }
+
+  /* Cluster A: Timeline/bar style */
+  .cluster-a {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .cluster-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cluster-badge {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .badge-a { background: rgba(245,166,35,0.15); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .badge-b { background: rgba(57,211,83,0.12); color: var(--green); border: 1px solid rgba(57,211,83,0.3); }
+  .badge-c { background: rgba(88,166,255,0.12); color: var(--blue); border: 1px solid rgba(88,166,255,0.3); }
+  .badge-d { background: rgba(188,140,255,0.12); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+  .badge-e { background: rgba(57,197,207,0.12); color: var(--cyan); border: 1px solid rgba(57,197,207,0.3); }
+  .badge-f { background: rgba(248,81,73,0.10); color: var(--red); border: 1px solid rgba(248,81,73,0.25); }
+
+  .cluster-title { font-size: 16px; font-weight: 700; }
+  .cluster-subtitle { font-size: 12px; color: var(--text-dim); font-family: var(--mono); margin-top: 1px; }
+
+  /* Cluster A — IDE Timeline bars */
+  .cluster-a .features-timeline {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .timeline-label {
+    font-size: 13px;
+    color: var(--text);
+    width: 220px;
+    flex-shrink: 0;
+  }
+
+  .timeline-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--amber), rgba(245,166,35,0.3));
+    position: relative;
+  }
+
+  .timeline-desc {
+    font-size: 11px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    min-width: 140px;
+  }
+
+  /* Cluster B — Severity Ladder */
+  .severity-ladder {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .severity-rung {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .severity-level {
+    width: 100px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .severity-body {
+    padding: 12px 16px;
+    flex: 1;
+    font-size: 13px;
+  }
+
+  .sev-low { background: rgba(57,211,83,0.08); color: var(--green); border-right: 2px solid rgba(57,211,83,0.3); }
+  .sev-low-body { background: rgba(57,211,83,0.04); color: var(--text-dim); }
+  .sev-med { background: rgba(245,166,35,0.12); color: var(--amber); border-right: 2px solid rgba(245,166,35,0.4); }
+  .sev-med-body { background: rgba(245,166,35,0.05); color: var(--text-dim); }
+  .sev-high { background: rgba(248,81,73,0.12); color: var(--red); border-right: 2px solid rgba(248,81,73,0.4); }
+  .sev-high-body { background: rgba(248,81,73,0.05); color: var(--text-dim); }
+  .sev-crit { background: rgba(248,81,73,0.25); color: #ff8080; border-right: 2px solid rgba(248,81,73,0.6); }
+  .sev-crit-body { background: rgba(248,81,73,0.1); color: var(--text); }
+
+  /* Cluster C — Decision tree style */
+  .escalation-tree {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .tree-node {
+    position: relative;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .tree-node.root {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .tree-branch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-left: 24px;
+    margin-top: 4px;
+    position: relative;
+  }
+
+  .tree-branch::before {
+    content: '';
+    position: absolute;
+    left: 9px; top: 0; bottom: 50%;
+    width: 1px;
+    background: var(--border-bright);
+  }
+
+  .tree-leaf {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    border: 1px solid;
+  }
+
+  .leaf-safe { border-color: rgba(57,211,83,0.3); background: rgba(57,211,83,0.06); color: var(--text-dim); }
+  .leaf-warn { border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.06); color: var(--text-dim); }
+  .leaf-esc { border-color: rgba(248,81,73,0.3); background: rgba(248,81,73,0.06); color: var(--text-dim); }
+  .leaf-auto { border-color: rgba(88,166,255,0.3); background: rgba(88,166,255,0.06); color: var(--text-dim); }
+
+  .leaf-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  .leaf-label.green { color: var(--green); }
+  .leaf-label.amber { color: var(--amber); }
+  .leaf-label.red { color: var(--red); }
+  .leaf-label.blue { color: var(--blue); }
+
+  /* Cluster D — Code policy panel */
+  .policy-panel {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .policy-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .policy-card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--purple);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .policy-card-body {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .policy-code {
+    margin-top: 10px;
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+    line-height: 1.8;
+  }
+
+  /* Cluster E — JTBD cards */
+  .jtbd-grid {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .jtbd-card {
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 20px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .jtbd-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .jtbd-dev::before { background: var(--cyan); }
+  .jtbd-sec::before { background: var(--purple); }
+  .jtbd-mgr::before { background: var(--amber); }
+
+  .jtbd-role {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+
+  .jtbd-dev .jtbd-role { color: var(--cyan); }
+  .jtbd-sec .jtbd-role { color: var(--purple); }
+  .jtbd-mgr .jtbd-role { color: var(--amber); }
+
+  .jtbd-hired {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .jtbd-outcome {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* Cluster F — Metrics terminal */
+  .metrics-terminal {
+    padding: 28px;
+  }
+
+  .terminal-window {
+    background: #0a0c0f;
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    background: var(--surface2);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: var(--red); }
+  .dot-y { background: var(--amber); }
+  .dot-g { background: var(--green); }
+
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-left: 6px;
+  }
+
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .term-line { display: flex; gap: 12px; align-items: baseline; }
+  .term-prompt { color: var(--green); flex-shrink: 0; }
+  .term-key { color: var(--text-dim); min-width: 280px; }
+  .term-val { color: var(--amber); font-weight: 700; }
+  .term-unit { color: var(--text-faint); font-size: 11px; }
+  .term-comment { color: #3d4a5a; font-size: 11px; }
+
+  /* ── MOSCOW GRID ── */
+  .moscow-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    background: var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .moscow-cell {
+    background: var(--surface);
+    padding: 28px 26px;
+  }
+
+  .moscow-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .moscow-m { font-size: 36px; font-weight: 900; line-height: 1; }
+  .m-must { color: var(--red); }
+  .m-should { color: var(--amber); }
+  .m-could { color: var(--blue); }
+  .m-wont { color: var(--text-faint); }
+
+  .moscow-word { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); }
+
+  .moscow-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .moscow-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--surface2);
+  }
+
+  .moscow-item-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .dot-must { background: var(--red); }
+  .dot-should { background: var(--amber); }
+  .dot-could { background: var(--blue); }
+  .dot-strategic { background: var(--purple); }
+
+  /* ── DECISIONS ── */
+  .decisions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .decision-item {
+    display: flex;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 20px 24px;
+    align-items: flex-start;
+  }
+
+  .decision-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    padding-top: 2px;
+    flex-shrink: 0;
+    min-width: 28px;
+  }
+
+  .decision-content { flex: 1; }
+
+  .decision-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .decision-body {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .decision-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--amber-glow);
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.2);
+    flex-shrink: 0;
+    height: fit-content;
+  }
+
+  /* ── MVP BUILD SEQUENCE ── */
+  .phases {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    position: relative;
+  }
+
+  .phases::before {
+    content: '';
+    position: absolute;
+    top: 32px;
+    left: calc(33.33% + 8px);
+    right: calc(33.33% + 8px);
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), var(--amber));
+    display: none;
+  }
+
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phase-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .phase-1::after { background: linear-gradient(90deg, var(--green), var(--green-dim)); }
+  .phase-2::after { background: linear-gradient(90deg, var(--amber-dim), var(--amber)); }
+  .phase-3::after { background: linear-gradient(90deg, var(--purple), var(--cyan)); }
+
+  .phase-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .phase-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .phase-1 .phase-name { color: var(--green); }
+  .phase-2 .phase-name { color: var(--amber); }
+  .phase-3 .phase-name { color: var(--purple); }
+
+  .phase-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .phase-items li {
+    font-size: 13px;
+    color: var(--text-dim);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .phase-1 .phase-items li::before { content: '›'; position: absolute; left: 0; color: var(--green); }
+  .phase-2 .phase-items li::before { content: '›'; position: absolute; left: 0; color: var(--amber); }
+  .phase-3 .phase-items li::before { content: '›'; position: absolute; left: 0; color: var(--purple); }
+
+  .phase-goal {
+    margin-top: 18px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-style: italic;
+  }
+
+  .phase-1 .phase-goal { background: var(--green-glow); color: var(--text-dim); border-left: 2px solid var(--green); }
+  .phase-2 .phase-goal { background: var(--amber-glow); color: var(--text-dim); border-left: 2px solid var(--amber); }
+  .phase-3 .phase-goal { background: var(--purple-glow); color: var(--text-dim); border-left: 2px solid var(--purple); }
+
+  /* ── STRATEGIC BETS ── */
+  .bets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .bet-card {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+  }
+
+  .bet-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .bet-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .bet-body {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  /* ── KEY INSIGHTS (CLIMAX) ── */
+  .insights-section {
+    position: relative;
+  }
+
+  .insights-section::before {
+    content: '';
+    position: absolute;
+    inset: -40px -100px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(245,166,35,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .insights-intro {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .insights-intro h2 {
+    font-size: 32px;
+    background: linear-gradient(135deg, var(--amber) 0%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .insights-intro p {
+    color: var(--text-dim);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .insight-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .insight-card {
+    background: var(--surface);
+    border-radius: 16px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+
+  .insight-sidebar {
+    width: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 32px 0;
+  }
+
+  .insight-1 .insight-sidebar { background: rgba(57,211,83,0.08); border-right: 2px solid rgba(57,211,83,0.2); }
+  .insight-2 .insight-sidebar { background: rgba(188,140,255,0.08); border-right: 2px solid rgba(188,140,255,0.2); }
+  .insight-3 .insight-sidebar { background: rgba(245,166,35,0.08); border-right: 2px solid rgba(245,166,35,0.2); }
+
+  .insight-num {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .insight-1 .insight-num { color: var(--green); }
+  .insight-2 .insight-num { color: var(--purple); }
+  .insight-3 .insight-num { color: var(--amber); }
+
+  .insight-label {
+    font-family: var(--mono);
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    writing-mode: vertical-rl;
+  }
+
+  .insight-body {
+    padding: 32px 36px;
+  }
+
+  .insight-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .insight-summary {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+
+  .insight-equation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .eq-term {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+
+  .insight-1 .eq-term { background: var(--green-glow); color: var(--green); border: 1px solid rgba(57,211,83,0.25); }
+  .insight-2 .eq-term { background: var(--purple-glow); color: var(--purple); border: 1px solid rgba(188,140,255,0.25); }
+  .insight-3 .eq-term { background: var(--amber-glow); color: var(--amber); border: 1px solid rgba(245,166,35,0.25); }
+
+  .eq-op {
+    color: var(--text-faint);
+    font-size: 18px;
+    font-weight: 300;
+  }
+
+  .eq-result {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .insight-1 .eq-result { background: rgba(57,211,83,0.2); color: var(--green); }
+  .insight-2 .eq-result { background: rgba(188,140,255,0.2); color: var(--purple); }
+  .insight-3 .eq-result { background: rgba(245,166,35,0.2); color: var(--amber); }
+
+  .insight-border {
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  /* ── SESSION STATS ── */
+  .stats-footer {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    padding: 40px;
+  }
+
+  .stats-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .stats-header-row h2 {
+    font-size: 18px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .stats-session-id {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    background: var(--bg);
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 3px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .stat-cell {
+    background: var(--bg);
+    padding: 22px 20px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .stat-key {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .stats-techniques {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tech-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    color: var(--text-dim);
+  }
+
+  .tech-tag.run { border-color: rgba(57,211,83,0.3); color: var(--green); background: rgba(57,211,83,0.06); }
+
+  .stats-footer-note {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+
+  .stats-footer-note p {
+    font-size: 12px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+  }
+
+  .footer-brand {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+
+  .footer-brand span { color: var(--amber); }
+
+  /* ── NAV DOT TRACKER ── */
+  .nav-dots {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+  }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border-bright);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-dot:hover, .nav-dot.active {
+    background: var(--amber);
+    box-shadow: 0 0 6px var(--amber);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .pivot-columns { grid-template-columns: 1fr; }
+    .pivot-side.pivot-before { border-right: none; border-bottom: 1px solid var(--border); }
+    .pivot-arrow { display: none; }
+    .phases { grid-template-columns: 1fr; }
+    .bets-grid { grid-template-columns: 1fr; }
+    .jtbd-grid { grid-template-columns: 1fr; }
+    .moscow-grid { grid-template-columns: 1fr; }
+    .policy-panel { grid-template-columns: 1fr; }
+    .insight-card { grid-template-columns: 1fr; }
+    .insight-sidebar { width: 100%; height: 60px; flex-direction: row; padding: 0 24px; }
+    .insight-label { writing-mode: horizontal-tb; }
+    .nav-dots { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav-dots" aria-hidden="true">
+  <div class="nav-dot active"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+</nav>
+
+<div class="page">
+
+  <!-- ════════════════════════════════════════ HERO -->
+  <section class="hero">
+    <div class="hero-label">Brainstorm Session Complete &nbsp;·&nbsp; 2026-06-26</div>
+    <h1>AI Security<br>Companion</h1>
+    <p class="hero-tagline">From PR gatekeeper to ever-present coding partner — catching vulnerabilities from the first keystroke, not the last review.</p>
+    <div class="hero-meta">
+      <div class="hero-chip">Session Date <span>2026-06-26</span></div>
+      <div class="hero-chip">Mode <span>Creative Partner</span></div>
+      <div class="hero-chip">Techniques Run <span>8</span></div>
+      <div class="hero-chip">Total Ideas <span>34+</span></div>
+      <div class="hero-chip">Status <span>Complete</span></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ PIVOT -->
+  <section id="pivot">
+    <div class="section-header">
+      <div class="section-icon">&#9651;</div>
+      <div>
+        <div class="section-num">01 / 10</div>
+        <h2>The Vision Pivot</h2>
+      </div>
+    </div>
+
+    <div class="pivot-stage">
+      <div class="pivot-columns">
+
+        <div class="pivot-side pivot-before">
+          <span class="pivot-tag before">Before</span>
+          <h3>PR Review Tool</h3>
+          <p class="pivot-desc">Security as a gate at the end of the development cycle. Code ships through review; violations surface late, when rework is most expensive.</p>
+          <ul class="pivot-bullets before">
+            <li>PR review = first line of defense</li>
+            <li>Vulnerabilities caught after code is written</li>
+            <li>Security team reviews every PR manually</li>
+            <li>Feedback arrives hours or days later</li>
+            <li>Developers experience security as friction</li>
+          </ul>
+        </div>
+
+        <div class="pivot-arrow">
+          <div class="pivot-arrow-inner">
+            <div class="pivot-arrow-line"></div>
+            <div class="pivot-arrow-head">&#8595;</div>
+            <div class="pivot-arrow-label">Pivot</div>
+          </div>
+        </div>
+
+        <div class="pivot-side pivot-after">
+          <span class="pivot-tag after">After</span>
+          <h3>AI Security Companion</h3>
+          <p class="pivot-desc">Security embedded in the act of writing code. The companion watches, whispers, and teaches — making the secure path the obvious path.</p>
+          <ul class="pivot-bullets after">
+            <li>IDE intervention = first line of defense</li>
+            <li>Vulnerabilities caught as code is typed</li>
+            <li>Security team focuses only on critical escalations</li>
+            <li>Feedback is instant and contextual</li>
+            <li>Developers experience security as professional growth</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="pivot-quote">
+      <p>"Shift intervention to IDE/coding time. PR review becomes a confirmation step, not the first line of defense — earlier catch means less rework and a fundamentally different developer relationship with security."</p>
+      <cite>— Session pivot moment</cite>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ PRINCIPLES -->
+  <section id="principles">
+    <div class="section-header">
+      <div class="section-icon">&#9670;</div>
+      <div>
+        <div class="section-num">02 / 10</div>
+        <h2>Core Design Principles</h2>
+      </div>
+    </div>
+
+    <div class="principles-grid">
+      <div class="principle-cell">
+        <span class="principle-num">01</span>
+        <div class="principle-title">Shift Left Without Shifting Blame</div>
+        <p class="principle-desc">Catch vulnerabilities at write-time, but frame feedback as coaching — not surveillance. Security improves developer careers, not scrutinizes them.</p>
+      </div>
+      <div class="principle-cell">
+        <span class="principle-num">02</span>
+        <div class="principle-title">High Confidence, Low Noise</div>
+        <p class="principle-desc">Surface only high-confidence suggestions. False positives destroy trust faster than any vulnerability. Quality of signal beats quantity of warnings.</p>
+      </div>
+      <div class="principle-cell">
+        <span class="principle-num">03</span>
+        <div class="principle-title">Explain the Why</div>
+        <p class="principle-desc">Every recommendation includes a clear rationale and multiple fix options. Developer always makes the final call — AI explains, human decides.</p>
+      </div>
+      <div class="principle-cell">
+        <span class="principle-num">04</span>
+        <div class="principle-title">Adaptive Severity Response</div>
+        <p class="principle-desc">Low/medium issues whisper inline suggestions. High/critical issues interrupt with acknowledgment required. Proportional friction, never arbitrary noise.</p>
+      </div>
+      <div class="principle-cell">
+        <span class="principle-num">05</span>
+        <div class="principle-title">Secure Path = Easiest Path</div>
+        <p class="principle-desc">The correct behavior should require zero extra effort. Accept Secure Fix is the default action. Overriding requires more steps than complying.</p>
+      </div>
+      <div class="principle-cell">
+        <span class="principle-num">06</span>
+        <div class="principle-title">Reliable from Day One</div>
+        <p class="principle-desc">Bootstrap with OWASP/industry rule-based baselines. Trust is earned immediately, not after months of training. Accuracy improves continuously from real decisions.</p>
+      </div>
+      <div class="principle-cell">
+        <span class="principle-num">07</span>
+        <div class="principle-title">Privacy-First Coaching</div>
+        <p class="principle-desc">Most feedback stays private to the developer. Only unresolved critical issues escalate. Encourages learning without fear of performance surveillance.</p>
+      </div>
+      <div class="principle-cell">
+        <span class="principle-num">08</span>
+        <div class="principle-title">Policy as Code, Not Folklore</div>
+        <p class="principle-desc">Centralized rules live in version-controlled repos, reviewed by the companion itself. New rules enter advisory mode first. Limited team customization preserves consistency.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ FEATURE CLUSTERS -->
+  <section id="clusters">
+    <div class="section-header">
+      <div class="section-icon">&#9783;</div>
+      <div>
+        <div class="section-num">03 / 10</div>
+        <h2>Feature Clusters</h2>
+      </div>
+    </div>
+
+    <!-- CLUSTER A: IDE Intervention -->
+    <div class="cluster cluster-a">
+      <div class="cluster-header">
+        <div class="cluster-badge badge-a">A</div>
+        <div>
+          <div class="cluster-title">IDE-Time Intervention</div>
+          <div class="cluster-subtitle">catch vulnerabilities before the first commit</div>
+        </div>
+      </div>
+      <div class="features-timeline">
+        <div class="timeline-item">
+          <div class="timeline-label">Real-time vulnerability detection</div>
+          <div class="timeline-bar" style="width: 100%;"></div>
+          <div class="timeline-desc">secrets · SQLi · XSS · CMDi</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-label">Inline contextual suggestions</div>
+          <div class="timeline-bar" style="width: 85%;"></div>
+          <div class="timeline-desc">at-cursor, code-aware</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-label">One-click Accept Secure Fix</div>
+          <div class="timeline-bar" style="width: 80%;"></div>
+          <div class="timeline-desc">atomic + diff-visible</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-label">AI explanation panel</div>
+          <div class="timeline-bar" style="width: 75%;"></div>
+          <div class="timeline-desc">why + how + alternatives</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-label">PR review as final confirmation</div>
+          <div class="timeline-bar" style="width: 60%;"></div>
+          <div class="timeline-desc">not first defense</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLUSTER B: Severity Ladder -->
+    <div class="cluster cluster-a">
+      <div class="cluster-header">
+        <div class="cluster-badge badge-b">B</div>
+        <div>
+          <div class="cluster-title">Adaptive Severity Ladder</div>
+          <div class="cluster-subtitle">proportional response, proportional friction</div>
+        </div>
+      </div>
+      <div class="severity-ladder">
+        <div class="severity-rung">
+          <div class="severity-level sev-low">Low</div>
+          <div class="severity-body sev-low-body">Whisper — subtle inline highlight, no interruption. Developer sees it, acts on their own time.</div>
+        </div>
+        <div class="severity-rung">
+          <div class="severity-level sev-med">Medium</div>
+          <div class="severity-body sev-med-body">Suggest — visible inline suggestion with explanation. One-click accept available. Can dismiss with reason.</div>
+        </div>
+        <div class="severity-rung">
+          <div class="severity-level sev-high">High</div>
+          <div class="severity-body sev-high-body">Interrupt — noticeable overlay before commit. Requires developer acknowledgment. Override demands documented justification.</div>
+        </div>
+        <div class="severity-rung">
+          <div class="severity-level sev-crit">Critical</div>
+          <div class="severity-body sev-crit-body">Block + Escalate — AI evaluates override reasons; insufficient justification auto-escalates to security team. Commit gated until resolved or approved.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLUSTER C: Escalation Logic -->
+    <div class="cluster cluster-a">
+      <div class="cluster-header">
+        <div class="cluster-badge badge-c">C</div>
+        <div>
+          <div class="cluster-title">Smart Escalation &amp; Override Logic</div>
+          <div class="cluster-subtitle">human oversight where it matters, automation everywhere else</div>
+        </div>
+      </div>
+      <div class="escalation-tree">
+        <div class="tree-node root">Developer override attempt on High/Critical issue</div>
+        <div class="tree-branch">
+          <div class="tree-leaf leaf-safe">
+            <div class="leaf-label green">Justification: Strong</div>
+            Auto-approved with full audit trail. No manual review needed.
+          </div>
+          <div class="tree-leaf leaf-esc">
+            <div class="leaf-label red">Justification: Weak / Suspicious</div>
+            Auto-escalates to security team. AI cross-checks against historical override language and vulnerability outcomes.
+          </div>
+          <div class="tree-leaf leaf-warn">
+            <div class="leaf-label amber">CVE: Non-critical</div>
+            Companion opens advisory PR, tags affected devs, batches alerts by team. Prioritized by exposure, not alphabetically.
+          </div>
+          <div class="tree-leaf leaf-auto">
+            <div class="leaf-label blue">CVE: Active exploit + Internet-facing</div>
+            Immediate 24/7 alert. Sentinel context determines exposure. No batching — real-time page.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLUSTER D: Policy as Code -->
+    <div class="cluster cluster-a">
+      <div class="cluster-header">
+        <div class="cluster-badge badge-d">D</div>
+        <div>
+          <div class="cluster-title">Learning Engine &amp; Policy Governance</div>
+          <div class="cluster-subtitle">reliable from day one, smarter every week</div>
+        </div>
+      </div>
+      <div class="policy-panel">
+        <div class="policy-card">
+          <div class="policy-card-title">Rule-Based Bootstrap</div>
+          <div class="policy-card-body">OWASP + industry best practices pre-loaded. Industry vertical presets (fintech, healthcare, e-commerce, SaaS) calibrate the starting point. No cold start problem.</div>
+          <div class="policy-code">
+            vertical: fintech<br>
+            baseline: OWASP_ASVS_v4<br>
+            active_rules: 347<br>
+            status: trusted &#9679;
+          </div>
+        </div>
+        <div class="policy-card">
+          <div class="policy-card-title">RLHF-Style Learning</div>
+          <div class="policy-card-body">Every security team escalation decision becomes training signal. System learns org-specific risk judgment continuously. Accuracy compounds over time.</div>
+        </div>
+        <div class="policy-card">
+          <div class="policy-card-title">Policy-as-Code</div>
+          <div class="policy-card-body">Rules live in version-controlled repos. Companion reviews its own rule changes. New rules enter 2-week advisory mode before enforcement. Blast radius surfaced before activation.</div>
+        </div>
+        <div class="policy-card">
+          <div class="policy-card-title">Gaming Prevention</div>
+          <div class="policy-card-body">Override language cross-checked against historical vulnerability outcomes. High-risk phrase patterns flagged automatically. AI justification filter learns from past bypasses.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLUSTER E: JTBD Personas -->
+    <div class="cluster cluster-a">
+      <div class="cluster-header">
+        <div class="cluster-badge badge-e">E</div>
+        <div>
+          <div class="cluster-title">Jobs to Be Done — Three Buyers, One Product</div>
+          <div class="cluster-subtitle">what each stakeholder actually hires this for</div>
+        </div>
+      </div>
+      <div class="jtbd-grid">
+        <div class="jtbd-card jtbd-dev">
+          <div class="jtbd-role">Individual Developer</div>
+          <div class="jtbd-hired">"Protect my professional reputation and give me the ability to say 'I checked.'"</div>
+          <div class="jtbd-outcome">Peace of mind. Career capital. Professional insurance — not just a coding aid. Security becomes a personal competency, not a department's problem.</div>
+        </div>
+        <div class="jtbd-card jtbd-sec">
+          <div class="jtbd-role">Security Team</div>
+          <div class="jtbd-hired">"Reduce org risk at scale without needing to review every PR manually."</div>
+          <div class="jtbd-outcome">Force multiplier. Audit evidence generated automatically. Focus preserved for highest-value critical threats. Self-service for common issues means fewer interruptions.</div>
+        </div>
+        <div class="jtbd-card jtbd-mgr">
+          <div class="jtbd-role">Engineering Manager</div>
+          <div class="jtbd-hired">"Deliver software faster without increasing security risk. Reduce rework."</div>
+          <div class="jtbd-outcome">Velocity and safety decoupled. Dashboard in OKR language: review cycle time, hours saved per dev/week, pre-commit vs post-merge ratio as the shift-left story.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLUSTER F: Metrics & Scenarios -->
+    <div class="cluster cluster-a">
+      <div class="cluster-header">
+        <div class="cluster-badge badge-f">F</div>
+        <div>
+          <div class="cluster-title">Manager Dashboard &amp; Strategic Scenarios</div>
+          <div class="cluster-subtitle">OKR language, not CVE language</div>
+        </div>
+      </div>
+      <div class="metrics-terminal">
+        <div class="terminal-window">
+          <div class="terminal-bar">
+            <div class="dot dot-r"></div>
+            <div class="dot dot-y"></div>
+            <div class="dot dot-g"></div>
+            <span class="terminal-title">security-companion-dashboard — engineering-metrics</span>
+          </div>
+          <div class="terminal-body">
+            <div class="term-line">
+              <span class="term-prompt">$</span>
+              <span class="term-key">review_cycle_time_reduction</span>
+              <span class="term-val">-64%</span>
+              <span class="term-unit">vs baseline</span>
+            </div>
+            <div class="term-line">
+              <span class="term-prompt">$</span>
+              <span class="term-key">hours_saved_per_dev_per_week</span>
+              <span class="term-val">3.2h</span>
+              <span class="term-unit">avg across teams</span>
+            </div>
+            <div class="term-line">
+              <span class="term-prompt">$</span>
+              <span class="term-key">pre_commit_catch_ratio</span>
+              <span class="term-val">89%</span>
+              <span class="term-unit">shift-left score</span>
+              <span class="term-comment"># the one metric that tells the whole story</span>
+            </div>
+            <div class="term-line">
+              <span class="term-prompt">$</span>
+              <span class="term-key">security_team_escalations_per_week</span>
+              <span class="term-val">-81%</span>
+              <span class="term-unit">vs manual review era</span>
+            </div>
+            <div class="term-line">
+              <span class="term-prompt">$</span>
+              <span class="term-key">security_replay_incidents_prevented</span>
+              <span class="term-val">12</span>
+              <span class="term-unit">this quarter</span>
+              <span class="term-comment"># post-breach pattern scan + team learning</span>
+            </div>
+            <div class="term-line">
+              <span class="term-prompt">$</span>
+              <span class="term-key">verified_by_companion_attestation</span>
+              <span class="term-val">ACTIVE</span>
+              <span class="term-unit">compliance instrument</span>
+              <span class="term-comment"># Q4 scenario: certification business model</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ MOSCOW -->
+  <section id="moscow">
+    <div class="section-header">
+      <div class="section-icon">&#9632;</div>
+      <div>
+        <div class="section-num">04 / 10</div>
+        <h2>MoSCoW Prioritization</h2>
+      </div>
+    </div>
+
+    <div class="moscow-grid">
+      <div class="moscow-cell">
+        <div class="moscow-label">
+          <div class="moscow-m m-must">M</div>
+          <div class="moscow-word">Must Have</div>
+        </div>
+        <div class="moscow-items">
+          <div class="moscow-item"><div class="moscow-item-dot dot-must"></div>IDE-time intervention (companion watches as you type)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-must"></div>Severity ladder (whisper → suggest → interrupt → block)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-must"></div>AI explanations — the "why" behind every flag</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-must"></div>Secure fix recommendations (not just "this is wrong")</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-must"></div>One-click Accept Secure Fix UX (atomic, 5-second diff)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-must"></div>Rule-based baseline (OWASP + vertical presets)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-must"></div>Coaching design — feedback private to developer by default</div>
+        </div>
+      </div>
+
+      <div class="moscow-cell">
+        <div class="moscow-label">
+          <div class="moscow-m m-should">S</div>
+          <div class="moscow-word">Should Have</div>
+        </div>
+        <div class="moscow-items">
+          <div class="moscow-item"><div class="moscow-item-dot dot-should"></div>Learning loop (RLHF-style from escalation decisions)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-should"></div>Hybrid escalation (AI evaluates override justifications)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-should"></div>Policy governance (version-controlled rules, advisory mode)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-should"></div>Sentinel integration (internet-facing asset context)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-should"></div>CVE advisory PR automation (batch + prioritize by exposure)</div>
+        </div>
+      </div>
+
+      <div class="moscow-cell">
+        <div class="moscow-label">
+          <div class="moscow-m m-could">C</div>
+          <div class="moscow-word">Could Have</div>
+        </div>
+        <div class="moscow-items">
+          <div class="moscow-item"><div class="moscow-item-dot dot-could"></div>Manager dashboard (OKR-language metrics, shift-left score)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-could"></div>Security Replay — post-incident codebase scan + team learning</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-could"></div>Audit trail export (compliance evidence packaging)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-could"></div>Gaming detection (override phrase pattern flagging)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-could"></div>Pre-written override reason templates (audit trail + lazy path)</div>
+        </div>
+      </div>
+
+      <div class="moscow-cell">
+        <div class="moscow-label">
+          <div class="moscow-m m-wont" style="color: var(--purple);">W</div>
+          <div class="moscow-word" style="color: var(--purple);">Strategic / Won't Now</div>
+        </div>
+        <div class="moscow-items">
+          <div class="moscow-item"><div class="moscow-item-dot dot-strategic"></div>AI code trust layer — universal validator for AI-generated code</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-strategic"></div>"Verified by Companion" attestation as compliance certificate</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-strategic"></div>Certification business model (Q4 regulatory scenario)</div>
+          <div class="moscow-item"><div class="moscow-item-dot dot-strategic"></div>Code verification infrastructure positioning (beyond security)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ KEY DECISIONS -->
+  <section id="decisions">
+    <div class="section-header">
+      <div class="section-icon">&#9654;</div>
+      <div>
+        <div class="section-num">05 / 10</div>
+        <h2>Key Decisions</h2>
+      </div>
+    </div>
+
+    <div class="decisions-list">
+      <div class="decision-item">
+        <div class="decision-num">D1</div>
+        <div class="decision-content">
+          <div class="decision-title">Pull AI Explanations + Secure Fix Recommendations into Must-Have</div>
+          <div class="decision-body">Originally considered Should. Moved to Must because trust requires developers understand the "why" and "how to fix" from version one. A companion that flags without explaining is an obstacle, not a partner.</div>
+        </div>
+        <div class="decision-tag">Trust-Critical</div>
+      </div>
+      <div class="decision-item">
+        <div class="decision-num">D2</div>
+        <div class="decision-content">
+          <div class="decision-title">Justification-Required Override with AI Evaluation</div>
+          <div class="decision-body">Branch B wins over full-block or free-override. Routine cases auto-approved with audit trail; only high-risk escalates. Companion must explain why it's blocking and help resolve — stays partner not obstacle. Pre-written override templates keep the lazy path audit-safe.</div>
+        </div>
+        <div class="decision-tag">UX Architecture</div>
+      </div>
+      <div class="decision-item">
+        <div class="decision-num">D3</div>
+        <div class="decision-content">
+          <div class="decision-title">Coaching Design (Not Surveillance) as a First-Class Constraint</div>
+          <div class="decision-body">If developers fear the companion feeds performance reviews, they will disable it. Decision: most feedback stays private; only unresolved critical issues escalate. This is not a UX preference — it is a product survival decision.</div>
+        </div>
+        <div class="decision-tag">Adoption-Critical</div>
+      </div>
+      <div class="decision-item">
+        <div class="decision-num">D4</div>
+        <div class="decision-content">
+          <div class="decision-title">CVE Response: Time-Gated Alerting Based on Exposure</div>
+          <div class="decision-body">Active exploitation + internet-facing asset = immediate 24/7 alert (Sentinel provides context). Everything else batches to business hours, grouped by team, prioritized by exposure. Eliminates 3am false alarms while preserving genuine emergency response.</div>
+        </div>
+        <div class="decision-tag">Ops Design</div>
+      </div>
+      <div class="decision-item">
+        <div class="decision-num">D5</div>
+        <div class="decision-content">
+          <div class="decision-title">Accept Secure Fix Must Be Atomic, Minimal, and 5-Second Comprehensible</div>
+          <div class="decision-body">If the diff requires more than 5 seconds to understand, developers won't trust it. Fixes must be narrow, visible, and reversible. This constraint drives the entire one-click UX philosophy and the "lazy reviewer" interaction design.</div>
+        </div>
+        <div class="decision-tag">Implementation Constraint</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ MVP PHASES -->
+  <section id="mvp">
+    <div class="section-header">
+      <div class="section-icon">&#9654;</div>
+      <div>
+        <div class="section-num">06 / 10</div>
+        <h2>MVP Build Sequence</h2>
+      </div>
+    </div>
+
+    <div class="phases">
+      <div class="phase-card phase-1">
+        <div class="phase-num">Phase 01</div>
+        <div class="phase-name">Trust Foundation</div>
+        <ul class="phase-items">
+          <li>IDE plugin with real-time detection</li>
+          <li>Severity ladder (all 4 levels)</li>
+          <li>AI explanation panel for every flag</li>
+          <li>Secure fix recommendations</li>
+          <li>One-click Accept Secure Fix (atomic diffs)</li>
+          <li>OWASP rule-based baseline</li>
+          <li>Coaching-first design (private by default)</li>
+        </ul>
+        <div class="phase-goal">Goal: Developer trusts the companion within the first week. Trust is the product.</div>
+      </div>
+
+      <div class="phase-card phase-2">
+        <div class="phase-num">Phase 02</div>
+        <div class="phase-name">Intelligence Layer</div>
+        <ul class="phase-items">
+          <li>Learning loop from escalation decisions</li>
+          <li>Hybrid escalation with AI justification evaluation</li>
+          <li>Policy-as-code governance (advisory mode)</li>
+          <li>Sentinel integration for asset context</li>
+          <li>CVE advisory PR automation</li>
+          <li>Industry vertical presets (fintech / healthcare / etc.)</li>
+        </ul>
+        <div class="phase-goal">Goal: System gets smarter from real decisions. Accuracy compounds. Security team load drops measurably.</div>
+      </div>
+
+      <div class="phase-card phase-3">
+        <div class="phase-num">Phase 03</div>
+        <div class="phase-name">Platform Flywheel</div>
+        <ul class="phase-items">
+          <li>Manager OKR dashboard (shift-left score metric)</li>
+          <li>Security Replay (post-incident pattern scan)</li>
+          <li>Audit trail export and compliance packaging</li>
+          <li>Gaming detection (phrase pattern flagging)</li>
+          <li>"Verified by Companion" attestation groundwork</li>
+          <li>AI code trust layer positioning</li>
+        </ul>
+        <div class="phase-goal">Goal: The product becomes infrastructure. Switching cost rises. Data flywheel is self-sustaining.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ STRATEGIC BETS -->
+  <section id="bets">
+    <div class="section-header">
+      <div class="section-icon">&#9670;</div>
+      <div>
+        <div class="section-num">07 / 10</div>
+        <h2>Strategic Bets</h2>
+      </div>
+    </div>
+
+    <div class="bets-grid">
+      <div class="bet-card">
+        <span class="bet-icon">&#128736;</span>
+        <div class="bet-title">AI Code is the Unlock Market</div>
+        <div class="bet-body">In a world of dominant AI code generation, the companion becomes the trust layer that validates AI-generated code before commit. Developers gain the ability to use Copilot and its successors confidently. This is not a threat — it's the expansion moment. Position as "code verification infrastructure" that works for human or AI-generated code.</div>
+      </div>
+      <div class="bet-card">
+        <span class="bet-icon">&#128081;</span>
+        <div class="bet-title">Certification as Business Model</div>
+        <div class="bet-body">"Verified by Companion" attestation as a compliance instrument with real legal and audit value. In a regulated-world scenario, this becomes a certification business model. First-mover advantage compounds: the more organizations use it, the more auditors recognize it, the more valuable the certification becomes.</div>
+      </div>
+      <div class="bet-card">
+        <span class="bet-icon">&#128200;</span>
+        <div class="bet-title">The Data Flywheel Moat</div>
+        <div class="bet-body">Security team decisions on escalations become training data. The more organizations use the product, the more org-specific the model becomes, the harder it is to switch. Year 1 buys reliability. Year 2 buys accuracy. Year 3 buys irreplaceability. No competitor can replicate 3 years of your organization's security judgment history.</div>
+      </div>
+      <div class="bet-card">
+        <span class="bet-icon">&#128587;</span>
+        <div class="bet-title">Developer Career Capital as Distribution</div>
+        <div class="bet-body">The companion hired to protect professional reputation spreads product-led. Developers who use it build security competency they keep. They carry the companion to new employers. Security knowledge becomes a career credential, not a corporate policy. Bottom-up adoption bypasses security-team gatekeeping entirely.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ KEY INSIGHTS (CLIMAX) -->
+  <section id="insights" class="insights-section">
+    <div class="insights-intro">
+      <h2>Three Synthesis Insights</h2>
+      <p>The session's intellectual payoff — the ideas that collapse multiple features into single, load-bearing principles.</p>
+    </div>
+
+    <div class="insight-cards">
+
+      <div class="insight-border insight-card insight-1">
+        <div class="insight-sidebar">
+          <span class="insight-num">01</span>
+          <span class="insight-label">Data Flywheel</span>
+        </div>
+        <div class="insight-body">
+          <div class="insight-name">Security Replay + Learning Loop = Closed Data Flywheel</div>
+          <div class="insight-summary">
+            Security Replay was conceived as a post-incident feature: after a breach, the companion scans the codebase for similar patterns and the whole team learns. The Learning Loop was conceived separately as RLHF-style feedback from security team escalation decisions. Together, they form a closed flywheel: incidents train the model, the model catches future incidents, those catches train the model further. This is not two features — it's one compounding engine. The longer it runs, the smarter it gets, and the smarter it gets, the more indispensable it becomes. This is the product's defensible moat.
+          </div>
+          <div class="insight-equation">
+            <span class="eq-term">Security Replay</span>
+            <span class="eq-op">+</span>
+            <span class="eq-term">Escalation Learning</span>
+            <span class="eq-op">=</span>
+            <span class="eq-result">&#8594; Self-Improving Moat</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-border insight-card insight-2">
+        <div class="insight-sidebar">
+          <span class="insight-num">02</span>
+          <span class="insight-label">JTBD Coaching</span>
+        </div>
+        <div class="insight-body">
+          <div class="insight-name">Coaching Design = Developer JTBD Professional Insurance</div>
+          <div class="insight-summary">
+            The decision to keep most feedback private to the developer — framing the companion as coaching rather than surveillance — is not a UX softening. It is the exact same decision as the JTBD insight that developers hire the companion for professional reputation protection and career capital. A surveillance tool cannot provide peace of mind. A coaching tool does. The privacy-first design and the "professional insurance" JTBD are not two separate ideas that happen to align — they are the same insight expressed from two different analytical angles. Build for the developer's career, and you get adoption for free.
+          </div>
+          <div class="insight-equation">
+            <span class="eq-term">Coaching Design</span>
+            <span class="eq-op">=</span>
+            <span class="eq-term">Developer JTBD</span>
+            <span class="eq-op">=</span>
+            <span class="eq-result">&#8594; Organic Adoption</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-border insight-card insight-3">
+        <div class="insight-sidebar">
+          <span class="insight-num">03</span>
+          <span class="insight-label">Lazy Reviewer</span>
+        </div>
+        <div class="insight-body">
+          <div class="insight-name">Lazy Reviewer + Accept Secure Fix + Atomic Diffs = A Single UX Philosophy</div>
+          <div class="insight-summary">
+            The Lazy Reviewer technique produced "accept secure = path of least resistance." The UX constraint produced "override requires more friction than comply." The implementation constraint produced "diffs must be comprehensible in 5 seconds." These look like three separate requirements. They are one philosophy: correct behavior must cost zero extra effort. Any time the companion makes the developer do more work to do the right thing, the companion has failed. This principle cascades into every interaction decision — button placement, diff scope, override template design, even how the AI explanation is formatted. Ship this philosophy, and every future UX debate has an answer.
+          </div>
+          <div class="insight-equation">
+            <span class="eq-term">Lazy Reviewer</span>
+            <span class="eq-op">+</span>
+            <span class="eq-term">Atomic Diffs</span>
+            <span class="eq-op">=</span>
+            <span class="eq-result">&#8594; Correct Behavior Costs Zero</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════════════════════════════════ SESSION STATS -->
+  <section id="stats">
+    <div class="stats-footer">
+      <div class="stats-header-row">
+        <h2>Session Metadata</h2>
+        <div class="stats-session-id">brainstorm-ai-pr-security-review-2026-06-26</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <span class="stat-val">8</span>
+          <span class="stat-key">Techniques Run</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">34+</span>
+          <span class="stat-key">Ideas Generated</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">5</span>
+          <span class="stat-key">Key Decisions</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">3</span>
+          <span class="stat-key">Synthesis Insights</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">6</span>
+          <span class="stat-key">Feature Clusters</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">3</span>
+          <span class="stat-key">MVP Phases</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">2</span>
+          <span class="stat-key">Participants</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">1</span>
+          <span class="stat-key">Major Pivot</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px; font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.1em;">Techniques Applied</div>
+      <div class="stats-techniques">
+        <span class="tech-tag run">Reverse Brainstorming</span>
+        <span class="tech-tag run">Six Thinking Hats</span>
+        <span class="tech-tag run">Job to Be Done (JTBD)</span>
+        <span class="tech-tag run">Scenario Cross</span>
+        <span class="tech-tag run">Decision Tree Mapping</span>
+        <span class="tech-tag run">Solution Matrix</span>
+        <span class="tech-tag run">The Lazy Reviewer</span>
+        <span class="tech-tag run">Security Decision Matrix (MoSCoW)</span>
+        <span class="tech-tag">Policy-as-Code Analysis</span>
+        <span class="tech-tag">RLHF Loop Design</span>
+        <span class="tech-tag">Vertical Preset Framing</span>
+        <span class="tech-tag">Gaming Prevention Analysis</span>
+        <span class="tech-tag">CVE Timing Fork</span>
+        <span class="tech-tag">OKR Language Translation</span>
+      </div>
+
+      <div class="stats-footer-note">
+        <p>Session date: 2026-06-26T15:59 · Mode: creative-partner · Status: complete</p>
+        <div class="footer-brand">Generated by <span>BMAD Brainstorming</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Smooth nav dot tracking
+  const dots = document.querySelectorAll('.nav-dot');
+  const sections = document.querySelectorAll('section');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = Array.from(sections).indexOf(entry.target);
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      sections[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+</body>
+</html>
